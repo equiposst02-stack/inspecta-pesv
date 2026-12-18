@@ -252,6 +252,7 @@ const MUL=['doc_mul','Comparendos (multas) del conductor y del vehículo',0,MU];
 const labOf=(i,v)=>v==='C'?(i.lab?.[0]||'Cumple'):v==='NC'?(i.lab?.[1]||'No cumple'):v==='NA'?'N/A':'-';
 const NEG=new Set(['No cumple','Vencida','Vencido','Pendiente']);
 const DOCS=[['doc_lic','Licencia de conducción',1,VV],['doc_soat','SOAT',1,VO],['doc_rtm','Revisión técnico-mecánica',1,VV],MUL];
+const DOCS_ENS=[['doc_lic','Licencia de conducción del instructor vigente',1,VV],['doc_ins','Licencia de instructor en conducción vigente',1,VV],['doc_tse','Tarjeta de servicio del vehículo de enseñanza',1,VV],['doc_soat','SOAT',1,VO],['doc_rtm','Revisión técnico-mecánica',1,VV],['pla','Placas legibles, limpias y bien fijadas',1]];
 const CHECK={
  ambulancia:[
   L('Documentos',[...DOCS,['doc_hab','Habilitación del servicio y tarjeta de propiedad',0,VV]]),
@@ -268,18 +269,17 @@ const CHECK={
   L('Luces y mandos',[['luz','Farola delantera y stop',1],['dirc','Direccionales'],['pito','Pito'],['esp','Espejos retrovisores (2)'],['acel','Acelerador y clutch con retorno']]),
   L('Mecánica',[['cad','Cadena: tensión y lubricación',1],['acei','Nivel de aceite'],['fug','Sin fugas de combustible o aceite',1],['susp','Suspensión y tijera']])],
  ensenanza:[
-  L('Documentos',[...DOCS,['doc_ins','Licencia de instructor y tarjeta de servicio',0,VV]]),
-  L('Doble mando',[['fdm','Freno auxiliar del instructor',1],['cdm','Clutch auxiliar del instructor'],['edm','Espejo retrovisor del instructor'],['avi','Aviso "Enseñanza" visible']]),
-  L('Seguridad',[['fre','Frenos de servicio y de parqueo',1],['dir','Dirección',1],['llan','Llantas: presión y labrado',1],['luz','Luces delanteras, traseras y stop',1],['dirc','Direccionales'],['cint','Cinturones de seguridad',1]]),
-  L('Equipos y niveles',[['ext','Extintor vigente',1],['bot','Botiquín'],['kit','Kit de carretera'],['acei','Nivel de aceite'],['refr','Nivel de refrigerante']])],
+  L('Documentos y condiciones generales',[...DOCS_ENS,['ide','Identificación de vehículo de enseñanza visible (avisos ENSEÑANZA reglamentarios)',1],['lim','Vehículo limpio y en buenas condiciones generales']]),
+  L('Llantas y elementos exteriores',[['llan','Llantas: presión, labrado adecuado, sin cortes ni abultamientos',1],['rep','Llanta de repuesto en buen estado'],['rin','Rines y pernos completos y ajustados'],['carr','Carrocería sin daños, bordes cortantes ni partes sueltas'],['vid','Parabrisas y vidrios sin fisuras que limiten la visibilidad',1],['espl','Espejos retrovisores laterales completos y ajustados',1]]),
+  L('Luces y señales de visibilidad',[['luz','Luces bajas y altas',1],['stop','Luces de freno (stop)',1],['dirc','Direccionales delanteras y traseras',1],['par','Luces de parqueo (estacionamiento)'],['rev','Luz de reversa'],['pito','Pito (bocina)'],['limp','Limpiabrisas y lavaparabrisas',1]]),
+  L('Sistema de seguridad y funcionamiento',[['fre','Frenos de servicio',1],['fpar','Freno de parqueo (de mano)',1],['fdm','Doble mando de freno del instructor',1],['cdm','Doble mando de embrague del instructor (vehículos mecánicos)'],['edm','Espejo retrovisor interior adicional para el instructor'],['dir','Dirección sin juego anormal',1],['cint','Cinturones de seguridad en todos los puestos',1],['asi','Asientos y apoyacabezas firmes y ajustables'],['tab','Tablero sin testigos de falla encendidos']]),
+  L('Fluidos y posibles fugas',[['acei','Nivel de aceite del motor'],['refr','Nivel de refrigerante'],['liqf','Nivel de líquido de frenos',1],['ldir','Nivel de líquido de dirección (si aplica)'],['agua','Agua del lavaparabrisas'],['fug','Sin fugas de aceite, combustible, refrigerante o frenos',1]]),
+  L('Equipo de prevención y seguridad',[['ext','Extintor vigente, cargado y bien sujeto',1],['bot','Botiquín de primeros auxilios'],['kit','Kit de carretera: gato, cruceta, señales o conos, tacos, linterna y herramienta'],['chv','Chaleco reflectivo']])],
  moto_ens:[
-  L('Documentos',[['doc_lic','Licencia de conducción del instructor (A1 o A2)',1,VV],['doc_ins','Licencia de instructor en conducción',1,VV],['doc_tse','Tarjeta de servicio del vehículo de enseñanza',1,VV],['doc_soat','SOAT',1,VO],['doc_rtm','Revisión técnico-mecánica',1,VV],MUL]),
-  L('Identificación de enseñanza',[['ban','Banderín de identificación de 1,5 m instalado',1],['avi','Palabra ENSEÑANZA visible en la moto (4 cm de alto)',1],['chi','Chaleco reflectivo con la palabra ENSEÑANZA del instructor',1],['cha','Chaleco reflectivo con la palabra ENSEÑANZA del alumno',1]]),
-  L('Doble mando',[['fdm','Doble mando de freno funcionando',1],['cdm','Cable o varilla del doble mando sin desgaste y bien ajustado',1],['adm','Fijación de la palanca o pedal del instructor firme']]),
-  L('Protección de instructor y alumno',[['cas','Casco certificado del instructor con visor y barbuquejo',1],['casa','Casco certificado para el alumno, de su talla y con barbuquejo',1],['guan','Guantes para instructor y alumno'],['rodc','Rodilleras y coderas para el alumno'],['com','Intercomunicador o radio instructor-alumno (si se usa)']]),
-  L('Frenos y llantas',[['fdel','Freno delantero',1],['ftra','Freno trasero',1],['llan','Llantas: presión y labrado',1],['rin','Rines y radios sin daños']]),
-  L('Luces y mandos',[['luz','Farola delantera y stop',1],['dirc','Direccionales'],['pito','Pito'],['esp','Espejos retrovisores (2)'],['acel','Acelerador y clutch con retorno'],['def','Defensas o protectores laterales sin daños (si tiene)']]),
-  L('Mecánica',[['cad','Cadena: tensión y lubricación',1],['acei','Nivel de aceite'],['fug','Sin fugas de combustible o aceite',1],['susp','Suspensión y tijera'],['apo','Apoyapiés y gato lateral']])],
+  L('Documentos y condiciones generales',[...DOCS_ENS,['ide','Identificación ENSEÑANZA visible (4 cm de alto) y banderín de 1,5 m',1],['lim','Motocicleta limpia y en buenas condiciones generales']]),
+  L('Estado exterior y componentes',[['llan','Llantas: presión y labrado adecuado, sin cortes',1],['rin','Rines y radios sin daños'],['cad','Cadena: tensión y lubricación',1],['carn','Carenaje, defensas y guardabarros sin partes sueltas'],['esp','Espejos retrovisores (2) completos y ajustados',1],['apo','Apoyapiés, gato lateral y central'],['susp','Suspensión delantera y trasera']]),
+  L('Sistema de operación y seguridad',[['fdel','Freno delantero',1],['ftra','Freno trasero',1],['fdm','Doble mando de freno del instructor funcionando',1],['cdm','Cable o varilla del doble mando sin desgaste y bien ajustado',1],['luz','Farola: luz baja y alta',1],['stop','Luz de freno (stop)',1],['dirc','Direccionales',1],['pito','Pito (bocina)'],['acel','Acelerador y clutch con retorno normal',1],['acei','Nivel de aceite del motor'],['fug','Sin fugas de aceite o combustible',1],['tab','Tablero sin testigos de falla encendidos']]),
+  L('Elementos de protección',[['cas','Casco certificado del instructor con visor y barbuquejo',1],['casa','Casco certificado para el alumno, de su talla y con barbuquejo',1],['chi','Chaleco reflectivo con la palabra ENSEÑANZA del instructor',1],['cha','Chaleco reflectivo con la palabra ENSEÑANZA del alumno',1],['guan','Guantes para instructor y alumno'],['rodc','Rodilleras y coderas para el alumno'],['imp','Impermeable (si hay lluvia)'],['com','Intercomunicador o radio instructor-alumno (si se usa)']])],
  particular:[
   L('Documentos',DOCS),
   L('Seguridad',[['fre','Frenos',1],['dir','Dirección',1],['llan','Llantas: presión y labrado',1],['luz','Luces delanteras, traseras y stop',1],['dirc','Direccionales'],['cint','Cinturones de seguridad',1],['limp','Limpiabrisas'],['esp','Espejos']]),
@@ -292,7 +292,7 @@ const CHECK={
   L('Carga',[['amar','Carga asegurada con amarres o carpa',1],['sobre','Sin sobrepeso ni sobredimensión',1],['plat','Platón o furgón en buen estado']]),
   L('Motor y cabina',[['acei','Nivel de aceite'],['refr','Nivel de refrigerante'],['fug','Sin fugas visibles'],['cint','Cinturón de seguridad',1],['esp','Espejos'],['ext','Extintor vigente',1],['bot','Botiquín']])]
 };
-const TIPOS={ambulancia:'Ambulancia',moto:'Motocicleta',ensenanza:'Carro de enseñanza',moto_ens:'Moto de enseñanza',particular:'Vehículo particular',camion:'Camión'};
+const TIPOS={ambulancia:'Ambulancia',moto:'Motocicleta',ensenanza:'Automóvil de enseñanza',moto_ens:'Motocicleta de enseñanza',particular:'Vehículo particular',camion:'Camión'};
 const BASE_TIPOS={...TIPOS};
 const tiposDe=e=>({...BASE_TIPOS,...((e&&e.tiposExtra)||{})});
 // lista de una empresa: la editada por la empresa, o la predeterminada del tipo
@@ -401,7 +401,7 @@ const saveLocal=()=>{};
 function evalIns(r){
  const its=itemsOfR(r),nc=[],crit=[];
  its.forEach(it=>{if(r.res?.[it.id]==='NC'){nc.push(it);if(it.crit)crit.push(it)}});
- r._nc=nc;r._crit=crit;r._est=crit.length?'Desfavorable':nc.length?'Con novedad':'Favorable';return r;
+ r._nc=nc;r._crit=crit;r._est=crit.length||r.concepto==='No apto'?'Desfavorable':nc.length?'Con novedad':'Favorable';return r;
 }
 function rebuild(){
  const emps={};
@@ -630,7 +630,7 @@ function vInspecciones(){
 function verIns(id){
  const r=S.ins.find(x=>x.id===id);if(!r)return;const e=S.emps[r.emp];
  const secs=listaR(r);
- openDlg(`<div class="row"><div class="sp"><h2>Inspección ${esc(r.placa)}</h2><div class="mut small">${fmtD(r.dia)} ${esc(r.hora)} · ${esc(r.cond)}${r.ced?' (CC '+esc(fmtCed(r.ced))+')':''} · ${Number(r.km||0).toLocaleString('es-CO')} km · ${r.origen==='papel'?'Formato en papel'+(r.registra?' registrado por '+esc(r.registra):''):'Diligenciada en la app'}</div></div>${badge(r._est)}</div>
+ openDlg(`<div class="row"><div class="sp"><h2>Inspección ${esc(r.placa)}</h2><div class="mut small">${fmtD(r.dia)} ${esc(r.hora)} · ${esc(r.cond)}${r.ced?' (CC '+esc(fmtCed(r.ced))+')':''} · ${Number(r.km||0).toLocaleString('es-CO')} km · ${r.origen==='papel'?'Formato en papel'+(r.registra?' registrado por '+esc(r.registra):''):'Diligenciada en la app'}${r.momento?' · '+esc(r.momento):''}${r.concepto?' · Concepto: <b>'+esc(r.concepto)+'</b>':''}</div></div>${badge(r._est)}</div>
  ${secs.map(s=>`<div><h3 style="margin:8px 0 4px">${esc(s.sec)}</h3>${s.items.map(i=>{const v=r.res?.[i.id]||'-';return `<div class="row small" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="sp">${esc(i.t)}${i.crit?'<span class="crit">Crítico</span>':''}${r.notes?.[i.id]?`<br><span class="mut">${esc(r.notes[i.id])}</span>`:''}</span><span class="b ${v==='C'?'b-ok':v==='NC'?'b-bad':'b-n'}">${labOf(i,v)}</span></div>`}).join('')}</div>`).join('')}
  ${r.obs?`<p><b>Observaciones:</b> ${esc(r.obs)}</p>`:''}
  ${r.fotos&&r.fotos.length?`<div><div class="mut small">Fotos (${r.fotos.length})</div><div class="thumbs" id="insFotos"><span class="mut small">Cargando fotos…</span></div></div>`:''}
@@ -1099,7 +1099,10 @@ function newEmp(){
 }
 
 /* ---------- formulario del conductor / registro de papel ---------- */
-function newDraft(origen){const now=new Date();return{emp:S.emp,origen,veh:'',cond:'',km:'',res:{},notes:{},obs:'',firma:null,dia:TODAY,hora:`${pad(now.getHours())}:${pad(now.getMinutes())}`,registra:'',fotos:0}}
+function newDraft(origen){const now=new Date();return{emp:S.emp,origen,veh:'',cond:'',km:'',res:{},notes:{},obs:'',firma:null,dia:TODAY,hora:`${pad(now.getHours())}:${pad(now.getMinutes())}`,registra:'',fotos:0,tipo:'',momento:'',concepto:'',declara:false}}
+const esEns=e=>(e.tipos||[]).some(t=>t==='ensenanza'||t==='moto_ens');
+const quien=e=>esEns(e)?'instructor':'conductor';
+const estTx=k=>k==='Desfavorable'?'No apto':k==='Con novedad'?'Apto con novedades':'Apto';
 function vForm(){
  const e=E(),d=S.draft,papel=d.origen==='papel';
  if(S.done&&S.done.emp===e.id&&!papel)return vDone();
@@ -1108,13 +1111,17 @@ function vForm(){
  return `<div class="drv">
  ${papel?`<div class="card" style="margin-bottom:16px"><h2>Registrar formato en papel</h2><p class="mut small" style="margin:6px 0 0">Para empresas que siguen en papel: el supervisor pasa aquí el formato diligenciado y queda en las mismas estadísticas.</p></div>`:
  `<div class="dhead">${logo(e,'big')}<div><div class="small" style="opacity:.85">Inspección preoperacional diaria</div><h2 style="font-size:22px">${esc(e.nombre)}</h2></div></div>`}
- <div class="step"><h3><em>1</em>Vehículo</h3>${vs.length?`<div class="vgrid">${vs.map(x=>`<button class="vbtn ${d.veh===x.id?'on':''}" data-veh="${esc(x.id)}"><span class="pl" style="justify-self:start">${esc(x.placa)}</span><small>${esc(TIPOS[x.tipo])}<br>${esc(x.desc)}</small></button>`).join('')}</div>`:'<p class="mut">Esta empresa aún no tiene vehículos registrados.</p>'}</div>
- ${v?`<div class="step"><h3><em>2</em>Datos del recorrido</h3><div class="f2">
-  <label>Nombre completo del conductor<input id="dNom" autocomplete="off" autocapitalize="words" value="${esc(d.cond)}" placeholder="Nombres y apellidos"></label>
-  <label>Número de documento<input id="dCed" inputmode="numeric" autocomplete="off" value="${esc(d.ced||'')}" placeholder="Cédula sin puntos"></label>
-  <label>Kilometraje actual<input id="dKm" type="number" inputmode="numeric" min="0" value="${esc(d.km)}"></label>
-  ${papel?`<label>Fecha del formato<input id="dDia" type="date" max="${TODAY}" value="${esc(d.dia)}"></label><label>Hora<input id="dHora" type="time" value="${esc(d.hora)}"></label><label>Registrado por<input id="dReg" value="${esc(d.registra)}" placeholder="Nombre del supervisor"></label>`:''}
+ <div class="step"><h3><em>1</em>Datos de quien inspecciona</h3><div class="f2">
+  <label>Nombre completo del ${quien(e)}<input id="dNom" autocomplete="off" autocapitalize="words" value="${esc(d.cond)}" placeholder="Nombres y apellidos"></label>
+  <label>Número de identificación<input id="dCed" inputmode="numeric" autocomplete="off" value="${esc(d.ced||'')}" placeholder="Cédula sin puntos"></label>
+  ${papel?`<label>Fecha del formato<input id="dDia" type="date" max="${TODAY}" value="${esc(d.dia)}"></label><label>Hora<input id="dHora" type="time" value="${esc(d.hora)}"></label><label>Registrado por<input id="dReg" value="${esc(d.registra)}" placeholder="Nombre del supervisor"></label>`:`<label>Fecha y hora de la inspección<input value="${esc(fmtD(TODAY))} · se registra la hora del envío" disabled></label>`}
+  <label>Momento de la inspección<select id="dMom"><option value="">Seleccione</option>${MOMENTOS.map(m=>`<option ${d.momento===m?'selected':''}>${m}</option>`).join('')}</select></label>
  </div></div>
+ <div class="step"><h3><em>2</em>Vehículo</h3>${vs.length?(()=>{const tps=[...new Set(vs.map(x=>x.tipo))],tsel=tps.length===1?tps[0]:(v?v.tipo:d.tipo);
+  return `${tps.length>1?`<div class="mut small" style="margin-bottom:6px">Tipo de vehículo</div><div class="vgrid" style="margin-bottom:12px">${tps.map(t=>`<button class="vbtn ${tsel===t?'on':''}" data-vtipo="${esc(t)}"><b>${esc(TIPOS[t]||t)}</b><small>${vs.filter(x=>x.tipo===t).length} vehículo(s)</small></button>`).join('')}</div>`:''}
+  ${tsel?`<div class="mut small" style="margin-bottom:6px">Placa</div><div class="vgrid">${vs.filter(x=>x.tipo===tsel).map(x=>`<button class="vbtn ${d.veh===x.id?'on':''}" data-veh="${esc(x.id)}"><span class="pl" style="justify-self:start">${esc(x.placa)}</span><small>${esc(TIPOS[x.tipo])}<br>${esc(x.desc)}</small></button>`).join('')}</div>`:'<p class="mut small">Seleccione el tipo de vehículo para ver las placas.</p>'}
+  ${v?`<div class="f2" style="margin-top:12px"><label>Kilometraje actual<input id="dKm" type="number" inputmode="numeric" min="0" value="${esc(d.km)}"></label></div>`:''}`})():'<p class="mut">Esta empresa aún no tiene vehículos registrados.</p>'}</div>
+ ${v?`
  <div class="step"><h3><em>3</em>Lista de chequeo · ${esc(TIPOS[v.tipo])}</h3>
   <div class="row small mut"><span class="sp" id="progT">${resp} de ${total} ítems respondidos</span><button class="btn sm" data-allc="*">Todo cumple</button></div><div class="prog"><i id="progB" style="width:${pct(resp,total)}%"></i></div>
   ${secs.map((s,si)=>`<div class="secbar"><h3>${esc(s.sec)}</h3><button class="btn sm ghost" data-allc="${si}">Sección cumple</button></div>${s.items.map(i=>{const r=d.res[i.id];return `<div class="it ${r==='NC'?'nc':''}" id="it_${i.id}"><div class="q"><span>${esc(i.t)}${i.crit?'<span class="crit">Crítico</span>':''}</span><div class="tri">${['C','NC','NA'].map(k=>`<button type="button" class="${k} ${r===k?'on':''}" data-r="${i.id}:${k}">${k==='C'?(i.lab?.[0]||'Cumple'):k==='NC'?(i.lab?.[1]||'No'):'N/A'}</button>`).join('')}</div></div><input class="note" data-note="${i.id}" placeholder="¿Qué encontraste?" value="${esc(d.notes[i.id]||'')}"></div>`}).join('')}`).join('')}
@@ -1122,7 +1129,11 @@ function vForm(){
  <div class="step"><h3><em>4</em>Observaciones y fotos</h3><textarea id="dObs" placeholder="Observaciones generales (opcional)">${esc(d.obs)}</textarea>
   <label class="btn" style="margin-top:10px;display:inline-flex">Adjuntar fotos<input type="file" id="dFotos" accept="image/*" multiple style="display:none"></label><div class="thumbs" id="thumbs"></div>
   <p class="mut small" style="margin:8px 0 0">Hasta 6 fotos. Se reducen de tamaño antes de enviarlas.</p></div>
- <div class="step"><h3><em>5</em>${papel?'Firma (opcional, el original queda en físico)':'Firma del conductor'}</h3><canvas class="sig" id="sig"></canvas><div class="row" style="margin-top:8px"><span class="sp mut small">Firma con el dedo o el mouse</span><button class="btn sm ghost" data-act="sigClr">Borrar firma</button></div></div>
+ <div class="step"><h3><em>5</em>Resultado de la inspección</h3><div id="resBox">${resHtml()}</div>
+  <div class="mut small" style="margin:12px 0 6px">Concepto final del ${quien(e)}</div>
+  <div class="tri" id="conBox">${['Apto','No apto'].map(k=>`<button type="button" class="${k==='Apto'?'C':'NC'} ${d.concepto===k?'on':''}" data-con="${k}">${k}</button>`).join('')}</div>
+  ${papel?'':`<label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin-top:14px"><input type="checkbox" id="dDec" ${d.declara?'checked':''} style="margin-top:2px;width:22px;height:22px;flex:none"> <span>Declaro que realicé directamente esta inspección y que la información registrada es real y corresponde al estado del vehículo.</span></label>`}</div>
+ <div class="step"><h3><em>6</em>${papel?'Firma (opcional, el original queda en físico)':`Firma del ${quien(e)}`}</h3><canvas class="sig" id="sig"></canvas><div class="row" style="margin-top:8px"><span class="sp mut small">Firma con el dedo o el mouse</span><button class="btn sm ghost" data-act="sigClr">Borrar firma</button></div></div>
  <div class="step row"><span class="sp"></span><button class="btn pri" data-act="enviar" style="min-height:52px;padding:0 28px;font-size:16px">${papel?'Registrar inspección':'Enviar inspección'}</button></div>`:''}
  ${papel||MODE==='drv'?'':`<p class="note-demo" style="text-align:center;margin-top:30px">Vista previa del formulario. Los conductores entran con el enlace o el QR de la empresa.</p>`}
  </div>`;
@@ -1133,7 +1144,7 @@ function vDone(){
  const sends=bad&&a.critico||((bad||nov)&&a.cualquier);
  return `<div class="drv"><div class="dhead">${logo(e,'big')}<div><div class="small" style="opacity:.85">Inspección preoperacional diaria</div><h2 style="font-size:22px">${esc(e.nombre)}</h2></div></div>
  <div class="card result"><div class="ic" style="background:${bad?'var(--bad)':nov?'var(--warn)':'var(--ok)'};color:#fff">${bad?'!':'✓'}</div>
- <h1 style="font-size:32px">${bad?'Inspección desfavorable':nov?'Inspección con novedades':'Inspección favorable'}</h1>
+ <h1 style="font-size:32px">${bad?'No apto':nov?'Apto con novedades':'Apto para operar'}</h1>
  <p class="mut">${esc(r.placa)} · ${fmtD(r.dia)} ${esc(r.hora)} · ${esc(r.cond)}${r.ced?' · CC '+esc(fmtCed(r.ced)):''}</p>
  ${bad?`<div class="stop"><b>Este vehículo no debe salir a operar</b> hasta corregir:<ul>${r._crit.map(i=>`<li>${esc(i.t)}</li>`).join('')}</ul></div>`:nov?`<div class="stop" style="border-color:var(--warn);background:#fdf6e8">Puedes operar, reporta para mantenimiento: ${esc(r._nc.map(i=>i.t).join(', '))}</div>`:''}
  ${sends&&MODE==='drv'?'<div class="stop" style="border-color:var(--line);background:var(--pan2)">Se envió un aviso automático al responsable del PESV.</div>':''}${sends&&MODE!=='drv'?`<div class="stop" style="border-color:var(--line);background:var(--pan2)"><b>Alerta automática</b> para ${a.emails.length} correo(s) y ${a.wa.length} número(s) de WhatsApp:<div class="chips" style="margin-top:8px">${[...a.emails,...a.wa].map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><p class="note-demo">En el prototipo el envío se simula. En la versión final sale en segundos.</p></div>`:''}
@@ -1148,7 +1159,11 @@ function initSig(){
  c.onpointermove=ev=>{if(!on)return;const[x,y]=P(ev);g.lineTo(x,y);g.stroke()};
  c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;const o=document.createElement('canvas');o.width=420;o.height=Math.round(420*h/w);o.getContext('2d').drawImage(c,0,0,o.width,o.height);S.draft.firma=o.toDataURL('image/png')};
 }
-function updProg(){const v=E().vehiculos.find(x=>x.id===S.draft.veh);if(!v)return;const its=itemsOf(v.tipo,S.emp),n=its.filter(i=>S.draft.res[i.id]).length;const t=$('#progT'),b=$('#progB');if(t)t.textContent=`${n} de ${its.length} ítems respondidos`;if(b)b.style.width=pct(n,its.length)+'%'}
+function resCalc(){const e=E(),d=S.draft,v=e.vehiculos.find(x=>x.id===d.veh);if(!v)return null;const its=itemsOf(v.tipo,e.id),nc=its.filter(i=>d.res[i.id]==='NC'),cr=nc.filter(i=>i.crit),pend=its.filter(i=>!d.res[i.id]).length;return{nc,cr,pend}}
+function resHtml(){const x=resCalc();if(!x)return '';const k=x.cr.length?'Desfavorable':x.nc.length?'Con novedad':'Favorable',c=k==='Desfavorable'?'var(--bad)':k==='Con novedad'?'var(--warn)':'var(--ok)';
+ return `<div class="row" style="gap:12px;align-items:center"><span class="b" style="background:${c};color:#fff;font-size:15px;padding:8px 14px">${estTx(k)}</span><span class="small mut">${x.pend?`Faltan ${x.pend} ítems por responder. `:''}${x.cr.length?`${x.cr.length} ítem(s) crítico(s) no cumplen: el vehículo no puede operar.`:x.nc.length?`${x.nc.length} novedad(es) no crítica(s): puede operar y se reporta para mantenimiento.`:'Todos los ítems respondidos cumplen.'}</span></div>`}
+function updRes(){const b=$('#resBox');if(b)b.innerHTML=resHtml();const x=resCalc();if(x&&x.cr.length&&S.draft.concepto==='Apto'){S.draft.concepto='No apto';document.querySelectorAll('#conBox button').forEach(y=>y.classList.toggle('on',y.dataset.con==='No apto'))}}
+function updProg(){updRes();const v=E().vehiculos.find(x=>x.id===S.draft.veh);if(!v)return;const its=itemsOf(v.tipo,S.emp),n=its.filter(i=>S.draft.res[i.id]).length;const t=$('#progT'),b=$('#progB');if(t)t.textContent=`${n} de ${its.length} ítems respondidos`;if(b)b.style.width=pct(n,its.length)+'%'}
 function setRes(id,k){S.draft.res[id]=k;const el=document.getElementById('it_'+id);if(el){el.classList.toggle('nc',k==='NC');el.querySelectorAll('.tri button').forEach(b=>b.classList.toggle('on',b.dataset.r===id+':'+k))}}
 function enviar(){
  const e=E(),d=S.draft,v=e.vehiculos.find(x=>x.id===d.veh);
@@ -1156,13 +1171,16 @@ function enviar(){
  const nom=titleCase(d.cond),ced=String(d.ced||'').replace(/\D/g,'');
  if(nom.split(' ').length<2)return toast('Escribe tu nombre completo (nombres y apellidos)');
  if(ced.length<5||ced.length>12)return toast('Escribe tu número de documento completo');
+ if(!d.momento)return toast('Seleccione el momento de la inspección');
  if(d.km===''||isNaN(+d.km))return toast('Escribe el kilometraje');
  const its=itemsOf(v.tipo,e.id),miss=its.filter(i=>!d.res[i.id]);
  if(miss.length){toast(`Faltan ${miss.length} ítems por responder`);document.getElementById('it_'+miss[0].id)?.scrollIntoView({behavior:'smooth',block:'center'});return}
- if(d.origen==='app'&&!d.firma)return toast('Falta la firma del conductor');
+ if(!d.concepto)return toast('Seleccione el concepto final: Apto o No apto');
+ if(d.origen==='app'&&!d.declara)return toast('Marque la declaración de que realizó la inspección');
+ if(d.origen==='app'&&!d.firma)return toast('Falta la firma');
  const now=new Date();
  const res={},notes={};its.forEach(i=>{res[i.id]=d.res[i.id];if(d.res[i.id]==='NC'&&d.notes[i.id])notes[i.id]=String(d.notes[i.id]).slice(0,300)});
- const r={id:uid(),emp:e.id,veh:v.id,placa:v.placa,tipo:v.tipo,cond:nom,ced,dia:d.origen==='papel'?d.dia:TODAY,hora:d.origen==='papel'?d.hora:`${pad(now.getHours())}:${pad(now.getMinutes())}`,km:+d.km,origen:d.origen,res,notes,lista:clone(listaDe(v.tipo,e.id)),obs:String(d.obs||'').slice(0,1000),firma:d.firma,registra:d.origen==='papel'?String(d.registra||'').slice(0,80):'',creado:now.toISOString()};
+ const r={id:uid(),emp:e.id,veh:v.id,placa:v.placa,tipo:v.tipo,cond:nom,ced,dia:d.origen==='papel'?d.dia:TODAY,hora:d.origen==='papel'?d.hora:`${pad(now.getHours())}:${pad(now.getMinutes())}`,km:+d.km,origen:d.origen,res,notes,lista:clone(listaDe(v.tipo,e.id)),momento:d.momento,concepto:d.concepto,declara:d.origen==='app'?!!d.declara:undefined,obs:String(d.obs||'').slice(0,1000),firma:d.firma,registra:d.origen==='papel'?String(d.registra||'').slice(0,80):'',creado:now.toISOString()};
  if(MODE==='drv'){enviarNube(r);return}
  S.draft=newDraft(d.origen);
  if(d.origen==='papel'){const fl=S.draftFiles||[];S.draftFiles=[];subirFotos(r,fl,tokens[e.id]).then(()=>saveIns(r));evalIns(r);toast(`Formato de ${r.placa} registrado: ${r._est.toLowerCase()}`);go('inspecciones')}
@@ -1240,6 +1258,7 @@ document.addEventListener('click',ev=>{
 });
 
 /* ---------- editor de listas de chequeo ---------- */
+const MOMENTOS=['Inicio de la jornada','Cambio de instructor o conductor','Cambio de vehículo','Reinspección después de una novedad','Reinspección después de mantenimiento'];
 const RESP={c:['Cumple','No cumple'],v:['Vigente','Vencido'],m:['Al día','Pendiente']};
 const respKey=i=>!i.lab?'c':i.lab[0]==='Al día'?'m':'v';
 let LE=null;
@@ -1429,7 +1448,7 @@ function pdfIns(doc,r,first){
  let y=pdfHead(doc,e,'Inspección preoperacional',`Formato diligenciado ${r.origen==='papel'?'en papel y registrado en el sistema':'en la app'} · ${fmtD(r.dia)} ${r.hora}`);
  const v=e.vehiculos.find(x=>x.id===r.veh);
  doc.autoTable({startY:y,theme:'plain',styles:{fontSize:9,cellPadding:1.6},columnStyles:{0:{fontStyle:'bold',cellWidth:32},2:{fontStyle:'bold',cellWidth:32}},
-  body:[['Vehículo',`${r.placa}${v?' · '+v.desc:''}`,'Tipo',TIPOS[r.tipo]||r.tipo],['Conductor',r.cond+(r.ced?' · CC '+fmtCed(r.ced):''),'Kilometraje',Number(r.km||0).toLocaleString('es-CO')+' km'],['Fecha y hora',`${fmtD(r.dia)} ${r.hora}`,'Resultado',r._est]],
+  body:[['Vehículo',`${r.placa}${v?' · '+v.desc:''}`,'Tipo',TIPOS[r.tipo]||r.tipo],['Conductor',r.cond+(r.ced?' · CC '+fmtCed(r.ced):''),'Kilometraje',Number(r.km||0).toLocaleString('es-CO')+' km'],['Fecha y hora',`${fmtD(r.dia)} ${r.hora}`,'Resultado',estTx(r._est)+(r.concepto?` (concepto: ${r.concepto})`:'')],['Momento',r.momento||'-','Declaración',r.declara?'El inspector declara que realizó la inspección y que la información es real':'-']],
   didParseCell:d=>{if(d.row.index===2&&d.column.index===3){d.cell.styles.textColor=estCol(r._est);d.cell.styles.fontStyle='bold'}}});
  const [cr,cg,cb]=hex2rgb(e.color);
  const body=itemsOfR(r).map(i=>[i.sec,i.t+(i.crit?' (crítico)':''),labOf(i,r.res?.[i.id]),r.notes?.[i.id]||'']);
@@ -1502,7 +1521,7 @@ function exportDocsXls(){
  saveFile(`Estado_documental_${slug(e.nombre)}_${TODAY}.xlsx`,wbBlob(wb));
 }
 function sheetOf(rows,widths){const ws=window.XLSX.utils.json_to_sheet(rows);if(widths)ws['!cols']=widths.map(w=>({wch:w}));return ws}
-const xRow=(r)=>({Fecha:r.dia,Hora:r.hora,Placa:r.placa,'Tipo de vehículo':TIPOS[r.tipo]||r.tipo,Conductor:r.cond,Documento:fmtCed(r.ced),Kilometraje:Number(r.km||0),Origen:r.origen==='papel'?'Papel':'App','Registrado por':r.registra||'',Resultado:r._est,'N.º novedades':r._nc.length,'Ítems críticos no conformes':r._crit.map(i=>i.t).join('; '),'Todas las novedades':r._nc.map(i=>i.t+(r.notes?.[i.id]?` (${r.notes[i.id]})`:'')).join('; '),Observaciones:r.obs||''});
+const xRow=(r)=>({Fecha:r.dia,Hora:r.hora,Placa:r.placa,'Tipo de vehículo':TIPOS[r.tipo]||r.tipo,Conductor:r.cond,Documento:fmtCed(r.ced),Kilometraje:Number(r.km||0),'Momento de la inspección':r.momento||'','Concepto final':r.concepto||'',Origen:r.origen==='papel'?'Papel':'App','Registrado por':r.registra||'',Resultado:r._est,'N.º novedades':r._nc.length,'Ítems críticos no conformes':r._crit.map(i=>i.t).join('; '),'Todas las novedades':r._nc.map(i=>i.t+(r.notes?.[i.id]?` (${r.notes[i.id]})`:'')).join('; '),Observaciones:r.obs||''});
 function wbFor(e,list,periodo){
  const X=window.XLSX,wb=X.utils.book_new();
  X.utils.book_append_sheet(wb,sheetOf([{Campo:'Empresa',Valor:e.nombre},{Campo:'NIT',Valor:e.nit},{Campo:'Ciudad',Valor:e.ciudad},{Campo:'Responsable PESV',Valor:e.responsable},{Campo:'Periodo',Valor:periodo},{Campo:'Inspecciones',Valor:list.length},{Campo:'Favorables',Valor:list.filter(r=>r._est==='Favorable').length},{Campo:'Con novedad',Valor:list.filter(r=>r._est==='Con novedad').length},{Campo:'Desfavorables',Valor:list.filter(r=>r._est==='Desfavorable').length},{Campo:'Generado',Valor:fmtD(TODAY)}],[22,50]),'Resumen');
@@ -1550,8 +1569,10 @@ document.addEventListener('click',ev=>{
  else if(D.comu){S.com.ced=D.comu;go('informes');setTimeout(()=>document.getElementById('comCard')?.scrollIntoView({behavior:'smooth'}),150)}
  else if(D.editcond)condForm(clone(E().conductores.find(c=>c.id===D.editcond)));
  else if(D.newcond){const x=condList(S.emp).find(c=>c.ced===D.newcond);condForm({id:'c'+Date.now().toString(36),nombre:x?.nombre||'',ced:D.newcond,cat:'',lic:'',activo:true,_new:true})}
- else if(D.veh){S.draft.veh=D.veh;S.draft.res={};S.draft.notes={};render()}
+ else if(D.veh){S.draft.veh=D.veh;S.draft.res={};S.draft.notes={};S.draft.concepto='';render()}
  else if(D.r){const[id,k]=D.r.split(':');setRes(id,k);updProg()}
+ else if(D.vtipo){S.draft.tipo=D.vtipo;S.draft.veh='';S.draft.res={};S.draft.notes={};S.draft.concepto='';render()}
+ else if(D.con){const x=resCalc();if(D.con==='Apto'&&x&&x.cr.length)return toast('Hay ítems críticos que no cumplen: el concepto debe ser No apto');S.draft.concepto=D.con;document.querySelectorAll('#conBox button').forEach(y=>y.classList.toggle('on',y.dataset.con===D.con))}
  else if(D.allc!==undefined){const v=E().vehiculos.find(x=>x.id===S.draft.veh);if(!v)return;const secs=listaDe(v.tipo,S.emp);(D.allc==='*'?secs:[secs[+D.allc]]).forEach(s=>s.items.forEach(i=>{if(!S.draft.res[i.id])setRes(i.id,'C')}));updProg()}
  else if(D.rm){const[k,i]=D.rm.split(':');const n=clone(E());n.alertas[k].splice(+i,1);saveEmp(n)}
  else if(D.add){const k=D.add,inp=$('#add_'+k),val=inp.value.trim();if(!val)return;
@@ -1595,7 +1616,7 @@ document.addEventListener('input',ev=>{const t=ev.target,id=t.id;
  if(id==='ciA'||id==='ciRc'||id==='ciN'){S.rpEd[consKey()]={A:$('#ciA').value,Rc:$('#ciRc').value,N:$('#ciN').value};saveRpEd();const b=$('#ciBadge');if(b){b.textContent='Editado por ti';b.className='b b-w'}return}
  if(id==='rpA'||id==='rpRc'||id==='rpN'){S.rpEd[rpKey()]={A:$('#rpA').value,Rc:$('#rpRc').value,N:$('#rpN').value};saveRpEd();const b=$('#rpBadge');if(b){b.textContent='Editado por ti';b.className='b b-w'}return}
  if(!S.draft)return;
- if(id==='dKm')S.draft.km=t.value;else if(id==='dNom')S.draft.cond=t.value;else if(id==='dCed')S.draft.ced=t.value;else if(id==='dObs')S.draft.obs=t.value;else if(id==='dReg')S.draft.registra=t.value;else if(t.dataset.note)S.draft.notes[t.dataset.note]=t.value});
+ if(id==='dMom')S.draft.momento=t.value;else if(id==='dDec')S.draft.declara=t.checked;else if(id==='dKm')S.draft.km=t.value;else if(id==='dNom')S.draft.cond=t.value;else if(id==='dCed')S.draft.ced=t.value;else if(id==='dObs')S.draft.obs=t.value;else if(id==='dReg')S.draft.registra=t.value;else if(t.dataset.note)S.draft.notes[t.dataset.note]=t.value});
 document.addEventListener('submit',ev=>{if(ev.target.id!=='perfilF')return;ev.preventDefault();
  const n=clone(E());['nombre','nit','direccion','ciudad','telefono','correo','responsable','cargo'].forEach(k=>n[k]=$('#p_'+k).value.trim());
  if(!n.nombre)return toast('El nombre no puede quedar vacío');
