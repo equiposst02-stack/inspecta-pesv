@@ -513,18 +513,20 @@ function renderSide(){
  const v=route().v;
  $('#side').innerHTML=`<div class="lab">Vista general</div>
  <button class="ent ${v==='panorama'?'on':''}" data-go="panorama"><span class="lg" style="--c:#0b5d63;--ci:#fff">▦</span><span class="nm">Panorama de empresas</span></button>
+ <button class="ent ${v==='banco'?'on':''}" data-go="banco"><span class="lg" style="--c:#e8f1f1;--ci:#0b5d63">☰</span><span class="nm">Banco de listas</span></button>
  <div class="lab">Empresas</div>
- ${S.order.map(id=>{const e=S.emps[id],n=activeAlerts(e).length;return `<button class="ent ${v!=='panorama'&&S.emp===id?'on':''}" data-emp="${esc(id)}">${logo(e)}<span class="nm">${esc(e.nombre)}</span>${n?`<span class="dot" title="Alertas activas">${n}</span>`:''}</button>`}).join('')}
+ ${S.order.map(id=>{const e=S.emps[id],n=activeAlerts(e).length;return `<button class="ent ${v!=='panorama'&&v!=='banco'&&S.emp===id?'on':''}" data-emp="${esc(id)}">${logo(e)}<span class="nm">${esc(e.nombre)}</span>${n?`<span class="dot" title="Alertas activas">${n}</span>`:''}</button>`}).join('')}
  <button class="ent" data-act="newEmp"><span class="lg" style="--c:#eef1f7;--ci:#5d6474">+</span><span class="nm mut">Nueva empresa</span></button>`;
 }
 
-function route(){if(MODE==='drv')return{v:'conductor',emp:S.emp};const h=location.hash.slice(1)||'panorama';const m=h.match(/^conductor-(.+)$/);if(m)return{v:'conductor',emp:m[1]};return{v:['panorama','tablero','inspecciones','vehiculos','conductores','comparendos','informes','alertas','perfil','papel'].includes(h)?h:h==='flota'?'vehiculos':'panorama'}}
+function route(){if(MODE==='drv')return{v:'conductor',emp:S.emp};const h=location.hash.slice(1)||'panorama';const m=h.match(/^conductor-(.+)$/);if(m)return{v:'conductor',emp:m[1]};return{v:['panorama','banco','tablero','inspecciones','vehiculos','conductores','comparendos','informes','alertas','perfil','papel'].includes(h)?h:h==='flota'?'vehiculos':'panorama'}}
 function go(h){if(location.hash.slice(1)===h)render();else location.hash=h}
 
 function render(){
  if(MODE==='login'||MODE==='carga')return;
- if(!S.order.length){if(MODE==='admin'){renderSide();$('#main').innerHTML=vVacio()}return}
  const r=route();
+ if(r.v==='banco'&&MODE==='admin'){renderSide();$('#main').innerHTML=vBanco();return}
+ if(!S.order.length){if(MODE==='admin'){renderSide();$('#main').innerHTML=vVacio()}return}
  const drv=r.v==='conductor';
  $('#side').style.display=drv?'none':'';$('#shell').style.gridTemplateColumns=drv?'minmax(0,1fr)':'';
  if(drv&&S.emps[r.emp])S.emp=r.emp;
@@ -1084,11 +1086,14 @@ function newEmp(){
  <div class="f2"><label>NIT<input id="nNit"></label><label>Ciudad<input id="nCiu"></label></div>
  <div class="row"><label style="flex:1">Color de marca<input type="color" id="nCol" value="#0e8a6a"></label><label style="flex:2">Forma de diligenciar<select id="nModo"><option value="digital">Digital</option><option value="papel">Papel</option><option value="mixto">Mixto</option></select></label></div>
  <div><div class="mut small" style="margin-bottom:6px">Tipos de vehículo</div><div class="chips">${Object.entries(BASE_TIPOS).map(([k,n])=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" class="nTipo" value="${k}">${n}</label>`).join('')}</div></div>
+ ${BANCO.length?`<div><div class="mut small" style="margin-bottom:6px">Del banco de listas</div><div class="chips">${BANCO.map(b=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" class="nBanco" value="${esc(b.id)}">${esc(b.nombre)}</label>`).join('')}</div></div>`:''}
  <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Crear empresa</button></div>`,()=>{
   const nombre=$('#nNom').value.trim();if(!nombre)return false;
   const id=(nombre.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'empresa')+'-'+Math.random().toString(36).slice(2,6);
   const tipos=[...document.querySelectorAll('.nTipo:checked')].map(x=>x.value);
   const e={id,nombre,nit:$('#nNit').value.trim(),ciudad:$('#nCiu').value.trim(),direccion:'',telefono:'',correo:'',responsable:'',color:$('#nCol').value,modo:$('#nModo').value,tipos:tipos.length?tipos:['particular'],alertas:ALERT0(),vehiculos:[],conductores:[],verif:VERIF0()};
+  const bks=[...document.querySelectorAll('.nBanco:checked')].map(x=>BANCO.find(b=>b.id===x.value)).filter(Boolean);
+  if(bks.length){if(!tipos.length)e.tipos=[];e.tiposExtra={};e.listas={};bks.forEach((b,i)=>{const k='x'+Date.now().toString(36)+i;e.tiposExtra[k]=b.nombre;e.listas[k]=clone(b.secs);e.tipos.push(k);TIPOS[k]=b.nombre})}
   S.emp=id;saveEmp(e);go('vehiculos');toast('Empresa creada. Ahora agrega sus vehículos.');
  });
 }
@@ -1166,7 +1171,7 @@ function enviar(){
 
 /* ---------- banco de listas (plantillas de la administración central) ---------- */
 let BANCO=[];
-async function cargarBanco(){try{const {data,error}=await sb.from('plantillas').select('id,data').order('id');if(!error)BANCO=(data||[]).map(r=>({id:r.id,...r.data})).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre)))}catch(x){}}
+async function cargarBanco(){try{const {data,error}=await sb.from('plantillas').select('id,data').order('id');if(!error)BANCO=(data||[]).map(r=>({id:r.id,...r.data})).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre)))}catch(x){}if(route().v==='banco'&&!LE)render()}
 async function guardarBanco(nombre,secs){
  const ex=BANCO.find(b=>String(b.nombre).toLowerCase()===nombre.toLowerCase());
  if(ex&&!confirm(`Ya hay una lista "${ex.nombre}" en el banco. ¿Reemplazarla con esta versión? Las empresas que ya la usan no cambian.`))return;
@@ -1177,6 +1182,62 @@ async function guardarBanco(nombre,secs){
 }
 async function borrarBanco(id){const b=BANCO.find(x=>x.id===id);if(!b||!confirm(`¿Quitar "${b.nombre}" del banco? Las empresas que ya la usan conservan su copia.`))return;
  const {error}=await sb.from('plantillas').delete().eq('id',id);if(error)return toast('No se pudo quitar: '+error.message);await cargarBanco();toast('Lista quitada del banco');if(LE)leRender()}
+
+function vBanco(){
+ const base=Object.keys(BASE_TIPOS);
+ return `<div class="row" style="margin-bottom:6px"><div class="sp"><h2 style="font-size:26px">Banco de listas</h2><p class="mut small" style="margin:4px 0 0">Listas de chequeo maestras de la administración central. Créelas una vez y agréguelas a cualquier empresa: cada empresa recibe su propia copia, que puede ajustar sin afectar a las demás ni al banco.</p></div>
+ <button class="btn pri" data-bk="nueva">Nueva lista</button></div>
+ ${BANCO.length?`<div class="grid g2" style="margin-top:14px">${BANCO.map(b=>{const it=flat(b.secs||[]);return `<div class="card"><h3 style="margin:0">${esc(b.nombre)}</h3><p class="mut small" style="margin:4px 0 12px">${(b.secs||[]).length} secciones · ${it.length} ítems · ${it.filter(i=>i.crit).length} críticos</p>
+  <div class="row" style="gap:8px"><button class="btn sm" data-bk="editar|${esc(b.id)}">Ver y editar</button><button class="btn sm pri" data-bk="agregar|${esc(b.id)}" ${S.order.length?'':'disabled title="Primero cree una empresa"'}>Agregar a una empresa</button><span class="sp"></span><button class="btn sm ghost" data-bk="borrar|${esc(b.id)}">Borrar</button></div></div>`}).join('')}</div>`
+ :`<div class="card" style="margin-top:14px;text-align:center;padding:30px"><h3>El banco está vacío</h3><p class="mut">Cree su primera lista, por ejemplo "Bicicleta", en blanco o a partir de una de las listas predeterminadas.</p><button class="btn pri" data-bk="nueva">Nueva lista</button></div>`}
+ <div class="card sec"><h3>Listas predeterminadas de la app</h3><p class="mut small" style="margin:4px 0 10px">Puede copiarlas al banco para ajustarlas a su estándar.</p><div class="chips">${base.map(k=>`<button class="chip" data-bk="copiar|${esc(k)}" style="cursor:pointer">${esc(BASE_TIPOS[k])} · ${itemsOf(k).length} ítems · Copiar al banco</button>`).join('')}</div></div>`;
+}
+function bancoForm(bid,secs,nombre){
+ LE={modo:'banco',bid:bid||null,nombre:nombre||'',secs:clone(secs||[{sec:'Documentos',items:[{id:'doc_lic',t:'Licencia de conducción',crit:true,lab:RESP.v}]},{sec:'Seguridad',items:[{id:'i'+Date.now().toString(36),t:'',crit:false}]}]),dirty:false};
+ $('#dlg').classList.add('wide');$('#dlg').addEventListener('close',()=>{$('#dlg').classList.remove('wide');LE=null;if(route().v==='banco')render()},{once:true});
+ openDlg(`<h2>${bid?'Editar lista del banco':'Nueva lista del banco'}</h2><div id="leBox"></div>
+ <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cerrar</button><button class="btn pri" value="ok">Guardar en el banco</button></div>`,()=>{leSync();return leGuardar()});
+ leRender();
+}
+function leRenderBanco(){
+ const n=LE.secs.reduce((a,s)=>a+s.items.length,0),c=LE.secs.reduce((a,s)=>a+s.items.filter(i=>i.crit).length,0);
+ $('#leBox').innerHTML=`<label>Nombre de la lista (tipo de vehículo)<input id="leNomB" maxlength="60" value="${esc(LE.nombre)}" placeholder="Ej.: Bicicleta"></label>
+ <p class="mut small" style="margin:4px 0">${n} ítems, ${c} críticos. Los cambios en el banco no modifican las empresas que ya tienen esta lista.</p>
+ ${leSecsHtml()}
+ <div class="row"><button type="button" class="btn" data-le="addSec">Agregar sección</button></div>`;
+}
+function leGuardarBanco(){
+ const nm=($('#leNomB')?.value||'').trim().slice(0,60);if(!nm){toast('Escriba el nombre de la lista');return false}
+ const secs=LE.secs.map(s=>({sec:String(s.sec||'').trim()||'Sección',items:s.items.filter(i=>String(i.t||'').trim()).map(i=>{const o={id:i.id,t:String(i.t).trim().slice(0,160),crit:!!i.crit};if(i.lab)o.lab=i.lab;return o})})).filter(s=>s.items.length);
+ if(!secs.length){toast('La lista necesita al menos un ítem');return false}
+ const dup=BANCO.find(b=>b.id!==LE.bid&&String(b.nombre).toLowerCase()===nm.toLowerCase());if(dup){toast('Ya hay otra lista con ese nombre en el banco');return false}
+ const id=LE.bid||'b'+Date.now().toString(36);
+ sb.from('plantillas').upsert({id,data:{nombre:nm,secs},updated_at:new Date().toISOString()}).then(async({error})=>{
+  if(error)return toast('No se pudo guardar en el banco: '+error.message);
+  await cargarBanco();render();toast(`"${nm}" guardada en el banco`)});
+}
+function bancoAEmpresa(bid){
+ const b=BANCO.find(x=>x.id===bid);if(!b)return;
+ openDlg(`<h2>Agregar "${esc(b.nombre)}" a una empresa</h2>
+ <label>Empresa<select id="bkEmp">${S.order.map(id=>`<option value="${esc(id)}" ${id===S.emp?'selected':''}>${esc(S.emps[id].nombre)}</option>`).join('')}</select></label>
+ <label>Nombre del tipo de vehículo en esa empresa<input id="bkNom" maxlength="60" value="${esc(b.nombre)}"></label>
+ <p class="small mut" style="margin:0">La empresa recibe su propia copia. Después la puede ajustar en Vehículos > Editar listas.</p>
+ <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Agregar</button></div>`,()=>{
+  const id=$('#bkEmp').value,nm=$('#bkNom').value.trim().slice(0,60),e=S.emps[id];if(!e||!nm){toast('Escriba el nombre');return false}
+  if(Object.values(tiposDe(e)).some(v=>v.toLowerCase()===nm.toLowerCase())){toast(`${e.nombre} ya tiene un tipo llamado "${nm}"`);return false}
+  const k='x'+Date.now().toString(36),n=clone(e);n.tiposExtra={...(n.tiposExtra||{}),[k]:nm};n.tipos=[...n.tipos,k];n.listas={...(n.listas||{}),[k]:clone(b.secs)};
+  TIPOS[k]=nm;saveEmp(n);toast(`"${nm}" agregada a ${e.nombre}`);
+ });
+}
+document.addEventListener('click',ev=>{
+ const x=ev.target.closest&&ev.target.closest('[data-bk]');if(!x)return;ev.preventDefault();
+ const [a,id]=x.dataset.bk.split('|'),b=BANCO.find(y=>y.id===id);
+ if(a==='nueva')bancoForm(null,null,'');
+ else if(a==='editar'&&b)bancoForm(b.id,b.secs,b.nombre);
+ else if(a==='copiar')bancoForm(null,CHECK[id],BASE_TIPOS[id]);
+ else if(a==='agregar')bancoAEmpresa(id);
+ else if(a==='borrar')borrarBanco(id).then(()=>render());
+});
 
 /* ---------- editor de listas de chequeo ---------- */
 const RESP={c:['Cumple','No cumple'],v:['Vigente','Vencido'],m:['Al día','Pendiente']};
@@ -1190,18 +1251,22 @@ function listasForm(tipo){
  leRender();
 }
 function leSync(){
- if(!LE)return;document.querySelectorAll('#leBox [data-les]').forEach(x=>{const s=LE.secs[+x.dataset.les];if(s)s.sec=x.value});
+ if(!LE)return;const nb=document.querySelector('#leNomB');if(nb)LE.nombre=nb.value;document.querySelectorAll('#leBox [data-les]').forEach(x=>{const s=LE.secs[+x.dataset.les];if(s)s.sec=x.value});
  document.querySelectorAll('#leBox [data-lei]').forEach(x=>{const [si,ii,f]=x.dataset.lei.split('|');const it=LE.secs[+si]?.items[+ii];if(!it)return;
   if(f==='t')it.t=x.value;else if(f==='c')it.crit=x.checked;else if(f==='r'){const k=x.value;if(k==='c')delete it.lab;else it.lab=RESP[k]}});
 }
 function leRender(){
+ if(LE.modo==='banco')return leRenderBanco();
  const e=E(),T=tiposDe(e),base=!!BASE_TIPOS[LE.tipo],editada=!!(e.listas&&e.listas[LE.tipo]);
  const n=LE.secs.reduce((a,s)=>a+s.items.length,0),c=LE.secs.reduce((a,s)=>a+s.items.filter(i=>i.crit).length,0);
  $('#leBox').innerHTML=`<div class="f2"><label>Tipo de vehículo<select id="leTipo">${Object.entries(T).map(([k,nm])=>`<option value="${esc(k)}" ${k===LE.tipo?'selected':''}>${esc(nm)}${e.tipos.includes(k)?'':' (no usado)'}</option>`).join('')}</select></label>
  <div class="row" style="align-items:end;gap:8px"><button type="button" class="btn" data-le="nuevoTipo">Agregar tipo de vehículo</button>${base?(editada?`<button type="button" class="btn ghost" data-le="reset">Volver a la lista predeterminada</button>`:''):`<button type="button" class="btn ghost" data-le="delTipo">Borrar este tipo</button>`}</div></div>
  ${LE.nuevo?leNuevoHtml(e,T):''}
  <p class="mut small" style="margin:4px 0">${n} ítems, ${c} críticos.${base?(editada?' Esta empresa usa una versión editada.':' Es la lista predeterminada; al guardar queda como versión propia de esta empresa.'):' Tipo propio de esta empresa.'} Los cambios solo afectan las inspecciones nuevas; las anteriores conservan la lista con la que se hicieron.</p>
- ${LE.secs.map((s,si)=>`<div class="card" style="padding:10px 12px;margin:10px 0">
+ ${leSecsHtml()}
+ <div class="row"><button type="button" class="btn" data-le="addSec">Agregar sección</button><span class="sp"></span>${MODE==='admin'?`<button type="button" class="btn ghost" data-le="aBanco">Guardar esta lista en el banco</button>`:''}</div>`;
+}
+function leSecsHtml(){return LE.secs.map((s,si)=>`<div class="card" style="padding:10px 12px;margin:10px 0">
   <div class="row" style="gap:8px"><input data-les="${si}" value="${esc(s.sec)}" aria-label="Nombre de la sección" style="font-weight:600;flex:1">
   <button type="button" class="btn sm ghost" data-le="secUp|${si}" ${si?'':'disabled'} aria-label="Subir sección">↑</button><button type="button" class="btn sm ghost" data-le="delSec|${si}">Quitar sección</button></div>
   ${s.items.map((i,ii)=>`<div class="row small" style="gap:8px;padding:6px 0;border-top:1px solid var(--line)"><input data-lei="${si}|${ii}|t" value="${esc(i.t)}" aria-label="Ítem" style="flex:1;min-width:180px">
@@ -1209,8 +1274,6 @@ function leRender(){
    <label style="display:inline-flex;gap:6px;align-items:center;color:var(--ink);white-space:nowrap"><input type="checkbox" data-lei="${si}|${ii}|c" ${i.crit?'checked':''}> Crítico</label>
    <button type="button" class="btn sm ghost" data-le="up|${si}|${ii}" ${ii?'':'disabled'} aria-label="Subir ítem">↑</button><button type="button" class="btn sm ghost" data-le="del|${si}|${ii}" aria-label="Quitar ítem">✕</button></div>`).join('')}
   <button type="button" class="btn sm" data-le="add|${si}" style="margin-top:6px">Agregar ítem</button></div>`).join('')}
- <div class="row"><button type="button" class="btn" data-le="addSec">Agregar sección</button><span class="sp"></span>${MODE==='admin'?`<button type="button" class="btn ghost" data-le="aBanco">Guardar esta lista en el banco</button>`:''}</div>`;
-}
 function leNuevoHtml(e,T){
  return `<div class="card" style="padding:12px 14px;margin:10px 0;border-color:var(--pri,#0b5d63)"><h3 style="margin:0 0 8px">Agregar un tipo de vehículo a ${esc(e.nombre)}</h3>
  <div class="f2"><label>Empezar desde<select id="leSrc">
@@ -1222,6 +1285,7 @@ function leNuevoHtml(e,T){
  <div class="row"><span class="sp"></span><button type="button" class="btn ghost" data-le="nuevoNo">Cancelar</button><button type="button" class="btn pri" data-le="nuevoOk">Agregar</button></div></div>`;
 }
 function leGuardar(){
+ if(LE.modo==='banco')return leGuardarBanco();
  const e=E(),n=clone(e);
  const secs=LE.secs.map(s=>({sec:String(s.sec||'').trim()||'Sección',items:s.items.filter(i=>String(i.t||'').trim()).map(i=>{const o={id:i.id,t:String(i.t).trim().slice(0,160),crit:!!i.crit};if(i.lab)o.lab=i.lab;return o})})).filter(s=>s.items.length);
  if(!secs.length){toast('La lista necesita al menos un ítem');return false}
