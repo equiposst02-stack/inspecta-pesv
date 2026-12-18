@@ -95,7 +95,7 @@ language sql stable security definer set search_path=public as $$
     'id',e.id,'nombre',e.data->>'nombre','nit',e.data->>'nit','ciudad',e.data->>'ciudad','direccion',e.data->>'direccion',
     'telefono',e.data->>'telefono','correo',e.data->>'correo','responsable',e.data->>'responsable','cargo',e.data->>'cargo',
     'color',e.data->>'color','logo',e.data->>'logo','logoW',e.data->'logoW','logoH',e.data->'logoH','modo',e.data->>'modo',
-    'tipos',e.data->'tipos','alertas',jsonb_build_object('hora',e.data#>>'{alertas,hora}'),
+    'tipos',e.data->'tipos','listas',coalesce(e.data->'listas','{}'),'tiposExtra',coalesce(e.data->'tiposExtra','{}'),'alertas',jsonb_build_object('hora',e.data#>>'{alertas,hora}'),
     'vehiculos',coalesce((select jsonb_agg(jsonb_build_object('id',v->>'id','placa',v->>'placa','tipo',v->>'tipo','desc',v->>'desc','activo',true))
                           from jsonb_array_elements(coalesce(e.data->'vehiculos','[]')) v where coalesce((v->>'activo')::boolean,true)),'[]'))
   from empresas e where e.token=p_token $$;

@@ -177,6 +177,7 @@ canvas.sig{width:100%;height:170px;background:#fff;border:2px dashed #c9cfdc;bor
 .result .ic{width:84px;height:84px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:40px;font-weight:700}
 .stop{background:#fdeef1;border:1px solid var(--bad);border-radius:16px;padding:16px;text-align:left;margin-top:16px}
 
+dialog.wide{width:min(980px,96vw)}
 dialog{box-shadow:0 20px 60px rgba(20,22,26,.25);background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:0;width:min(640px,94vw);max-height:90vh}
 dialog::backdrop{background:rgba(20,22,26,.45)}
 dialog form{padding:22px;display:grid;gap:14px}
@@ -271,6 +272,14 @@ const CHECK={
   L('Doble mando',[['fdm','Freno auxiliar del instructor',1],['cdm','Clutch auxiliar del instructor'],['edm','Espejo retrovisor del instructor'],['avi','Aviso "Enseñanza" visible']]),
   L('Seguridad',[['fre','Frenos de servicio y de parqueo',1],['dir','Dirección',1],['llan','Llantas: presión y labrado',1],['luz','Luces delanteras, traseras y stop',1],['dirc','Direccionales'],['cint','Cinturones de seguridad',1]]),
   L('Equipos y niveles',[['ext','Extintor vigente',1],['bot','Botiquín'],['kit','Kit de carretera'],['acei','Nivel de aceite'],['refr','Nivel de refrigerante']])],
+ moto_ens:[
+  L('Documentos',[['doc_lic','Licencia de conducción del instructor (A1 o A2)',1,VV],['doc_ins','Licencia de instructor en conducción',1,VV],['doc_tse','Tarjeta de servicio del vehículo de enseñanza',1,VV],['doc_soat','SOAT',1,VO],['doc_rtm','Revisión técnico-mecánica',1,VV],MUL]),
+  L('Identificación de enseñanza',[['ban','Banderín de identificación de 1,5 m instalado',1],['avi','Palabra ENSEÑANZA visible en la moto (4 cm de alto)',1],['chi','Chaleco reflectivo con la palabra ENSEÑANZA del instructor',1],['cha','Chaleco reflectivo con la palabra ENSEÑANZA del alumno',1]]),
+  L('Doble mando',[['fdm','Doble mando de freno funcionando',1],['cdm','Cable o varilla del doble mando sin desgaste y bien ajustado',1],['adm','Fijación de la palanca o pedal del instructor firme']]),
+  L('Protección de instructor y alumno',[['cas','Casco certificado del instructor con visor y barbuquejo',1],['casa','Casco certificado para el alumno, de su talla y con barbuquejo',1],['guan','Guantes para instructor y alumno'],['rodc','Rodilleras y coderas para el alumno'],['com','Intercomunicador o radio instructor-alumno (si se usa)']]),
+  L('Frenos y llantas',[['fdel','Freno delantero',1],['ftra','Freno trasero',1],['llan','Llantas: presión y labrado',1],['rin','Rines y radios sin daños']]),
+  L('Luces y mandos',[['luz','Farola delantera y stop',1],['dirc','Direccionales'],['pito','Pito'],['esp','Espejos retrovisores (2)'],['acel','Acelerador y clutch con retorno'],['def','Defensas o protectores laterales sin daños (si tiene)']]),
+  L('Mecánica',[['cad','Cadena: tensión y lubricación',1],['acei','Nivel de aceite'],['fug','Sin fugas de combustible o aceite',1],['susp','Suspensión y tijera'],['apo','Apoyapiés y gato lateral']])],
  particular:[
   L('Documentos',DOCS),
   L('Seguridad',[['fre','Frenos',1],['dir','Dirección',1],['llan','Llantas: presión y labrado',1],['luz','Luces delanteras, traseras y stop',1],['dirc','Direccionales'],['cint','Cinturones de seguridad',1],['limp','Limpiabrisas'],['esp','Espejos']]),
@@ -283,8 +292,15 @@ const CHECK={
   L('Carga',[['amar','Carga asegurada con amarres o carpa',1],['sobre','Sin sobrepeso ni sobredimensión',1],['plat','Platón o furgón en buen estado']]),
   L('Motor y cabina',[['acei','Nivel de aceite'],['refr','Nivel de refrigerante'],['fug','Sin fugas visibles'],['cint','Cinturón de seguridad',1],['esp','Espejos'],['ext','Extintor vigente',1],['bot','Botiquín']])]
 };
-const TIPOS={ambulancia:'Ambulancia',moto:'Motocicleta',ensenanza:'Vehículo de enseñanza',particular:'Vehículo particular',camion:'Camión'};
-const itemsOf=t=>(CHECK[t]||CHECK.particular).flatMap(s=>s.items.map(i=>({...i,sec:s.sec})));
+const TIPOS={ambulancia:'Ambulancia',moto:'Motocicleta',ensenanza:'Carro de enseñanza',moto_ens:'Moto de enseñanza',particular:'Vehículo particular',camion:'Camión'};
+const BASE_TIPOS={...TIPOS};
+const tiposDe=e=>({...BASE_TIPOS,...((e&&e.tiposExtra)||{})});
+// lista de una empresa: la editada por la empresa, o la predeterminada del tipo
+const listaDe=(t,emp)=>{const e=emp&&typeof S!=='undefined'&&S.emps?S.emps[emp]:null;const x=e&&e.listas&&e.listas[t];return (Array.isArray(x)&&x.length?x:null)||CHECK[t]||CHECK.particular};
+const flat=secs=>secs.flatMap(s=>s.items.map(i=>({...i,sec:s.sec})));
+const itemsOf=(t,emp)=>flat(listaDe(t,emp));
+const listaR=r=>(Array.isArray(r.lista)&&r.lista.length?r.lista:null)||listaDe(r.tipo,r.emp);
+const itemsOfR=r=>flat(listaR(r));
 
 /* ---------- empresas de ejemplo ---------- */
 const ALERT0=()=>({emails:[],wa:[],critico:true,cualquier:false,sinInsp:true,hora:'08:00',semanal:true,docs:true,diasDoc:30,multas:true});
@@ -383,7 +399,7 @@ try{S.emp=localStorage.getItem(LS+'.emp')||''}catch(x){}
 const saveLocal=()=>{};
 
 function evalIns(r){
- const its=itemsOf(r.tipo),nc=[],crit=[];
+ const its=itemsOfR(r),nc=[],crit=[];
  its.forEach(it=>{if(r.res?.[it.id]==='NC'){nc.push(it);if(it.crit)crit.push(it)}});
  r._nc=nc;r._crit=crit;r._est=crit.length?'Desfavorable':nc.length?'Con novedad':'Favorable';return r;
 }
@@ -392,6 +408,7 @@ function rebuild(){
  Object.values(DEFAULTS).forEach(e=>emps[e.id]=clone(e));
  Object.entries(store.emps).forEach(([id,e])=>{if(e&&e.nombre)emps[id]={...ALERT0wrap(e),id}});
  S.emps=emps;
+ Object.values(emps).forEach(e=>Object.assign(TIPOS,e.tiposExtra||{}));
  S.order=[...Object.keys(DEFAULTS),...Object.keys(emps).filter(k=>!DEFAULTS[k]).sort((a,b)=>emps[a].nombre.localeCompare(emps[b].nombre))];
  if(!emps[S.emp])S.emp=S.order[0];
  const all=[];
@@ -610,7 +627,7 @@ function vInspecciones(){
 }
 function verIns(id){
  const r=S.ins.find(x=>x.id===id);if(!r)return;const e=S.emps[r.emp];
- const secs=(CHECK[r.tipo]||CHECK.particular);
+ const secs=listaR(r);
  openDlg(`<div class="row"><div class="sp"><h2>Inspección ${esc(r.placa)}</h2><div class="mut small">${fmtD(r.dia)} ${esc(r.hora)} · ${esc(r.cond)}${r.ced?' (CC '+esc(fmtCed(r.ced))+')':''} · ${Number(r.km||0).toLocaleString('es-CO')} km · ${r.origen==='papel'?'Formato en papel'+(r.registra?' registrado por '+esc(r.registra):''):'Diligenciada en la app'}</div></div>${badge(r._est)}</div>
  ${secs.map(s=>`<div><h3 style="margin:8px 0 4px">${esc(s.sec)}</h3>${s.items.map(i=>{const v=r.res?.[i.id]||'-';return `<div class="row small" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="sp">${esc(i.t)}${i.crit?'<span class="crit">Crítico</span>':''}${r.notes?.[i.id]?`<br><span class="mut">${esc(r.notes[i.id])}</span>`:''}</span><span class="b ${v==='C'?'b-ok':v==='NC'?'b-bad':'b-n'}">${labOf(i,v)}</span></div>`}).join('')}</div>`).join('')}
  ${r.obs?`<p><b>Observaciones:</b> ${esc(r.obs)}</p>`:''}
@@ -642,8 +659,8 @@ function vVehiculos(){
  <div class="card" style="margin-top:12px;padding:8px 12px"><div class="scroll"><table class="stack"><thead><tr><th>Vehículo</th><th>SOAT</th><th>Técnico-mecánica</th><th>Pólizas RC</th><th>Tarjeta de operación</th><th>Comparendos</th><th>Revisado</th><th></th></tr></thead><tbody>
  ${e.vehiculos.map(v=>`<tr style="${v.activo===false?'opacity:.55':''}"><td><span class="pl">${esc(v.placa)}</span><br><span class="small mut">${esc(TIPOS[v.tipo])} · ${esc(v.desc)}${v.activo===false?' · inactivo':''}</span></td>${VDOCS.map(([k])=>`<td>${docCell(v.docs?.[k],e)}</td>`).join('')}<td>${mulCell(v.multas)}</td><td class="small mut">${v.verif?fmtS(v.verif):'-'}</td><td><button class="btn sm" data-editveh="${esc(v.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Aún no hay vehículos. Agrega el primero.</td></tr>'}
  </tbody></table></div></div>
- <div class="sec card"><h3>Listas de chequeo por tipo de vehículo</h3><p class="mut small">Cada tipo tiene su propia lista. Los ítems marcados como críticos dejan la inspección como desfavorable y disparan la alerta.</p>
- <div class="chips" style="margin-top:10px">${Object.entries(TIPOS).map(([k,n])=>`<span class="chip">${n}: ${itemsOf(k).length} ítems, ${itemsOf(k).filter(i=>i.crit).length} críticos</span>`).join('')}</div></div>`;
+ <div class="sec card"><div class="row"><div class="sp"><h3>Listas de chequeo por tipo de vehículo</h3><p class="mut small" style="margin:4px 0 0">Cada tipo tiene su propia lista. Los ítems críticos dejan la inspección como desfavorable y disparan la alerta. Puede agregar, quitar o cambiar ítems y crear tipos de vehículo nuevos para esta empresa.</p></div><button class="btn pri" data-act="listas">Editar listas</button></div>
+ <div class="chips" style="margin-top:10px">${e.tipos.map(k=>`<button class="chip" data-lista="${esc(k)}" style="cursor:pointer">${esc(TIPOS[k]||k)}: ${itemsOf(k,e.id).length} ítems, ${itemsOf(k,e.id).filter(i=>i.crit).length} críticos${e.listas&&e.listas[k]?' · editada':''}</button>`).join('')}</div></div>`;
 }
 function vConductores(){
  const e=E(),act=e.conductores.filter(c=>c.activo!==false),d30=addDays(TODAY,-29);
@@ -665,7 +682,7 @@ function vehForm(v,rev){
  const e=E();v=v||{id:'v'+Date.now().toString(36),placa:'',tipo:e.tipos[0]||'particular',desc:'',docs:{},activo:true,_new:true};v.docs=v.docs||{};v.multas=v.multas||{n:0,valor:0};
  openDlg(`<h2>${v._new?'Nuevo vehículo':'Editar '+esc(v.placa)}</h2>
  <div class="f2"><label>Placa<input id="vPlaca" required maxlength="8" value="${esc(v.placa)}" style="text-transform:uppercase"></label>
- <label>Tipo<select id="vTipo">${Object.entries(TIPOS).map(([k,n])=>`<option value="${k}" ${v.tipo===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
+ <label>Tipo<select id="vTipo">${Object.entries(tiposDe(e)).map(([k,n])=>`<option value="${k}" ${v.tipo===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
  <label>Descripción (marca, modelo, uso)<input id="vDesc" value="${esc(v.desc)}"></label>
  <div class="f2">${VDOCS.map(([k,n,src])=>`<label>${n} vence <span class="small">(${src==='RUNT'?'consúltalo en el RUNT':'según el documento'})</span><input type="date" id="vd_${k}" value="${esc(v.docs[k]||'')}"></label>`).join('')}</div>
  <p class="small mut" style="margin:0">Comparendos pendientes: ${v.multas?.n||0}. Se registran uno por uno en la pestaña Comparendos.</p>
@@ -1045,7 +1062,7 @@ function vPerfil(){
  <form class="card grid" id="perfilF" style="gap:14px"><h2>Datos de la empresa</h2>
   ${F.map(([k,n])=>`<label>${n}<input id="p_${k}" value="${esc(e[k]||'')}"></label>`).join('')}
   <label>Forma de diligenciar<select id="p_modo">${[['digital','Digital (app del conductor)'],['papel','Papel (un supervisor lo registra)'],['mixto','Mixto']].map(([k,n])=>`<option value="${k}" ${e.modo===k?'selected':''}>${n}</option>`).join('')}</select></label>
-  <div><div class="mut small" style="margin-bottom:6px">Tipos de vehículo de esta empresa</div><div class="chips">${Object.entries(TIPOS).map(([k,n])=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" class="p_tipo" value="${k}" ${e.tipos.includes(k)?'checked':''}>${n}</label>`).join('')}</div></div>
+  <div><div class="mut small" style="margin-bottom:6px">Tipos de vehículo de esta empresa</div><div class="chips">${Object.entries(tiposDe(e)).map(([k,n])=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" class="p_tipo" value="${k}" ${e.tipos.includes(k)?'checked':''}>${n}</label>`).join('')}</div></div>
   <button class="btn pri" style="justify-self:start">Guardar cambios</button></form>
  <div class="grid" style="gap:16px;align-content:start">
   <div class="card"><h2>Imagen de marca</h2><p class="mut small">El logo y el color se aplican en la app del conductor, en el tablero y en todos los PDF.</p>
@@ -1066,7 +1083,7 @@ function newEmp(){
  <label>Nombre o razón social<input id="nNom" required></label>
  <div class="f2"><label>NIT<input id="nNit"></label><label>Ciudad<input id="nCiu"></label></div>
  <div class="row"><label style="flex:1">Color de marca<input type="color" id="nCol" value="#0e8a6a"></label><label style="flex:2">Forma de diligenciar<select id="nModo"><option value="digital">Digital</option><option value="papel">Papel</option><option value="mixto">Mixto</option></select></label></div>
- <div><div class="mut small" style="margin-bottom:6px">Tipos de vehículo</div><div class="chips">${Object.entries(TIPOS).map(([k,n])=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" class="nTipo" value="${k}">${n}</label>`).join('')}</div></div>
+ <div><div class="mut small" style="margin-bottom:6px">Tipos de vehículo</div><div class="chips">${Object.entries(BASE_TIPOS).map(([k,n])=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" class="nTipo" value="${k}">${n}</label>`).join('')}</div></div>
  <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Crear empresa</button></div>`,()=>{
   const nombre=$('#nNom').value.trim();if(!nombre)return false;
   const id=(nombre.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'empresa')+'-'+Math.random().toString(36).slice(2,6);
@@ -1082,7 +1099,7 @@ function vForm(){
  const e=E(),d=S.draft,papel=d.origen==='papel';
  if(S.done&&S.done.emp===e.id&&!papel)return vDone();
  const vs=e.vehiculos.filter(v=>v.activo!==false),v=vs.find(x=>x.id===d.veh);
- const secs=v?(CHECK[v.tipo]||CHECK.particular):[];const total=secs.reduce((a,s)=>a+s.items.length,0);const resp=v?Object.keys(d.res).filter(k=>itemsOf(v.tipo).some(i=>i.id===k)).length:0;
+ const secs=v?listaDe(v.tipo,e.id):[];const total=secs.reduce((a,s)=>a+s.items.length,0);const resp=v?Object.keys(d.res).filter(k=>itemsOf(v.tipo,e.id).some(i=>i.id===k)).length:0;
  return `<div class="drv">
  ${papel?`<div class="card" style="margin-bottom:16px"><h2>Registrar formato en papel</h2><p class="mut small" style="margin:6px 0 0">Para empresas que siguen en papel: el supervisor pasa aquí el formato diligenciado y queda en las mismas estadísticas.</p></div>`:
  `<div class="dhead">${logo(e,'big')}<div><div class="small" style="opacity:.85">Inspección preoperacional diaria</div><h2 style="font-size:22px">${esc(e.nombre)}</h2></div></div>`}
@@ -1126,7 +1143,7 @@ function initSig(){
  c.onpointermove=ev=>{if(!on)return;const[x,y]=P(ev);g.lineTo(x,y);g.stroke()};
  c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;const o=document.createElement('canvas');o.width=420;o.height=Math.round(420*h/w);o.getContext('2d').drawImage(c,0,0,o.width,o.height);S.draft.firma=o.toDataURL('image/png')};
 }
-function updProg(){const v=E().vehiculos.find(x=>x.id===S.draft.veh);if(!v)return;const its=itemsOf(v.tipo),n=its.filter(i=>S.draft.res[i.id]).length;const t=$('#progT'),b=$('#progB');if(t)t.textContent=`${n} de ${its.length} ítems respondidos`;if(b)b.style.width=pct(n,its.length)+'%'}
+function updProg(){const v=E().vehiculos.find(x=>x.id===S.draft.veh);if(!v)return;const its=itemsOf(v.tipo,S.emp),n=its.filter(i=>S.draft.res[i.id]).length;const t=$('#progT'),b=$('#progB');if(t)t.textContent=`${n} de ${its.length} ítems respondidos`;if(b)b.style.width=pct(n,its.length)+'%'}
 function setRes(id,k){S.draft.res[id]=k;const el=document.getElementById('it_'+id);if(el){el.classList.toggle('nc',k==='NC');el.querySelectorAll('.tri button').forEach(b=>b.classList.toggle('on',b.dataset.r===id+':'+k))}}
 function enviar(){
  const e=E(),d=S.draft,v=e.vehiculos.find(x=>x.id===d.veh);
@@ -1135,17 +1152,89 @@ function enviar(){
  if(nom.split(' ').length<2)return toast('Escribe tu nombre completo (nombres y apellidos)');
  if(ced.length<5||ced.length>12)return toast('Escribe tu número de documento completo');
  if(d.km===''||isNaN(+d.km))return toast('Escribe el kilometraje');
- const its=itemsOf(v.tipo),miss=its.filter(i=>!d.res[i.id]);
+ const its=itemsOf(v.tipo,e.id),miss=its.filter(i=>!d.res[i.id]);
  if(miss.length){toast(`Faltan ${miss.length} ítems por responder`);document.getElementById('it_'+miss[0].id)?.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(d.origen==='app'&&!d.firma)return toast('Falta la firma del conductor');
  const now=new Date();
  const res={},notes={};its.forEach(i=>{res[i.id]=d.res[i.id];if(d.res[i.id]==='NC'&&d.notes[i.id])notes[i.id]=String(d.notes[i.id]).slice(0,300)});
- const r={id:uid(),emp:e.id,veh:v.id,placa:v.placa,tipo:v.tipo,cond:nom,ced,dia:d.origen==='papel'?d.dia:TODAY,hora:d.origen==='papel'?d.hora:`${pad(now.getHours())}:${pad(now.getMinutes())}`,km:+d.km,origen:d.origen,res,notes,obs:String(d.obs||'').slice(0,1000),firma:d.firma,registra:d.origen==='papel'?String(d.registra||'').slice(0,80):'',creado:now.toISOString()};
+ const r={id:uid(),emp:e.id,veh:v.id,placa:v.placa,tipo:v.tipo,cond:nom,ced,dia:d.origen==='papel'?d.dia:TODAY,hora:d.origen==='papel'?d.hora:`${pad(now.getHours())}:${pad(now.getMinutes())}`,km:+d.km,origen:d.origen,res,notes,lista:clone(listaDe(v.tipo,e.id)),obs:String(d.obs||'').slice(0,1000),firma:d.firma,registra:d.origen==='papel'?String(d.registra||'').slice(0,80):'',creado:now.toISOString()};
  if(MODE==='drv'){enviarNube(r);return}
  S.draft=newDraft(d.origen);
  if(d.origen==='papel'){const fl=S.draftFiles||[];S.draftFiles=[];subirFotos(r,fl,tokens[e.id]).then(()=>saveIns(r));evalIns(r);toast(`Formato de ${r.placa} registrado: ${r._est.toLowerCase()}`);go('inspecciones')}
  else{S.done=r;saveIns(r);window.scrollTo(0,0)}
 }
+
+/* ---------- editor de listas de chequeo ---------- */
+const RESP={c:['Cumple','No cumple'],v:['Vigente','Vencido'],m:['Al día','Pendiente']};
+const respKey=i=>!i.lab?'c':i.lab[0]==='Al día'?'m':'v';
+let LE=null;
+function listasForm(tipo){
+ const e=E();tipo=tipo&&tiposDe(e)[tipo]?tipo:(e.tipos[0]||'particular');
+ LE={tipo,secs:clone(listaDe(tipo,e.id)),dirty:false};$('#dlg').classList.add('wide');$('#dlg').addEventListener('close',()=>{$('#dlg').classList.remove('wide');LE=null},{once:true});
+ openDlg(`<h2>Listas de chequeo · ${esc(e.nombre)}</h2><div id="leBox"></div>
+ <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cerrar</button><button class="btn pri" value="ok">Guardar lista</button></div>`,()=>{leSync();return leGuardar()});
+ leRender();
+}
+function leSync(){
+ if(!LE)return;document.querySelectorAll('#leBox [data-les]').forEach(x=>{const s=LE.secs[+x.dataset.les];if(s)s.sec=x.value});
+ document.querySelectorAll('#leBox [data-lei]').forEach(x=>{const [si,ii,f]=x.dataset.lei.split('|');const it=LE.secs[+si]?.items[+ii];if(!it)return;
+  if(f==='t')it.t=x.value;else if(f==='c')it.crit=x.checked;else if(f==='r'){const k=x.value;if(k==='c')delete it.lab;else it.lab=RESP[k]}});
+}
+function leRender(){
+ const e=E(),T=tiposDe(e),base=!!BASE_TIPOS[LE.tipo],editada=!!(e.listas&&e.listas[LE.tipo]);
+ const n=LE.secs.reduce((a,s)=>a+s.items.length,0),c=LE.secs.reduce((a,s)=>a+s.items.filter(i=>i.crit).length,0);
+ $('#leBox').innerHTML=`<div class="f2"><label>Tipo de vehículo<select id="leTipo">${Object.entries(T).map(([k,nm])=>`<option value="${esc(k)}" ${k===LE.tipo?'selected':''}>${esc(nm)}${e.tipos.includes(k)?'':' (no usado)'}</option>`).join('')}</select></label>
+ <div class="row" style="align-items:end;gap:8px"><button type="button" class="btn" data-le="nuevoTipo">Nuevo tipo de vehículo</button>${base?(editada?`<button type="button" class="btn ghost" data-le="reset">Volver a la lista predeterminada</button>`:''):`<button type="button" class="btn ghost" data-le="delTipo">Borrar este tipo</button>`}</div></div>
+ <p class="mut small" style="margin:4px 0">${n} ítems, ${c} críticos.${base?(editada?' Esta empresa usa una versión editada.':' Es la lista predeterminada; al guardar queda como versión propia de esta empresa.'):' Tipo propio de esta empresa.'} Los cambios solo afectan las inspecciones nuevas; las anteriores conservan la lista con la que se hicieron.</p>
+ ${LE.secs.map((s,si)=>`<div class="card" style="padding:10px 12px;margin:10px 0">
+  <div class="row" style="gap:8px"><input data-les="${si}" value="${esc(s.sec)}" aria-label="Nombre de la sección" style="font-weight:600;flex:1">
+  <button type="button" class="btn sm ghost" data-le="secUp|${si}" ${si?'':'disabled'} aria-label="Subir sección">↑</button><button type="button" class="btn sm ghost" data-le="delSec|${si}">Quitar sección</button></div>
+  ${s.items.map((i,ii)=>`<div class="row small" style="gap:8px;padding:6px 0;border-top:1px solid var(--line)"><input data-lei="${si}|${ii}|t" value="${esc(i.t)}" aria-label="Ítem" style="flex:1;min-width:180px">
+   <select data-lei="${si}|${ii}|r" aria-label="Tipo de respuesta" style="width:auto">${Object.entries(RESP).map(([k,[a,b]])=>`<option value="${k}" ${respKey(i)===k?'selected':''}>${a} / ${b}</option>`).join('')}</select>
+   <label style="display:inline-flex;gap:6px;align-items:center;color:var(--ink);white-space:nowrap"><input type="checkbox" data-lei="${si}|${ii}|c" ${i.crit?'checked':''}> Crítico</label>
+   <button type="button" class="btn sm ghost" data-le="up|${si}|${ii}" ${ii?'':'disabled'} aria-label="Subir ítem">↑</button><button type="button" class="btn sm ghost" data-le="del|${si}|${ii}" aria-label="Quitar ítem">✕</button></div>`).join('')}
+  <button type="button" class="btn sm" data-le="add|${si}" style="margin-top:6px">Agregar ítem</button></div>`).join('')}
+ <button type="button" class="btn" data-le="addSec">Agregar sección</button>`;
+}
+function leGuardar(){
+ const e=E(),n=clone(e);
+ const secs=LE.secs.map(s=>({sec:String(s.sec||'').trim()||'Sección',items:s.items.filter(i=>String(i.t||'').trim()).map(i=>{const o={id:i.id,t:String(i.t).trim().slice(0,160),crit:!!i.crit};if(i.lab)o.lab=i.lab;return o})})).filter(s=>s.items.length);
+ if(!secs.length){toast('La lista necesita al menos un ítem');return false}
+ n.listas=n.listas||{};n.listas[LE.tipo]=secs;
+ if(!n.tipos.includes(LE.tipo))n.tipos.push(LE.tipo);
+ saveEmp(n);LE.dirty=false;toast(`Lista de ${TIPOS[LE.tipo]||LE.tipo} guardada`);
+}
+document.addEventListener('change',ev=>{if(ev.target.id!=='leTipo'||!LE)return;leSync();
+ if(LE.dirty&&!confirm('Hay cambios sin guardar en esta lista. ¿Cambiar de tipo y descartarlos?')){ev.target.value=LE.tipo;return}
+ LE={tipo:ev.target.value,secs:clone(listaDe(ev.target.value,S.emp)),dirty:false};leRender()});
+document.addEventListener('input',ev=>{if(LE&&ev.target.id!=='leTipo'&&ev.target.closest&&ev.target.closest('#leBox'))LE.dirty=true});
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest&&ev.target.closest('[data-lista]');if(b){listasForm(b.dataset.lista);return}
+ const x=ev.target.closest&&ev.target.closest('[data-le]');if(!x||!LE)return;ev.preventDefault();leSync();
+ const [a,p1,p2]=x.dataset.le.split('|'),si=+p1,ii=+p2,S2=LE.secs;
+ if(a==='add'){S2[si].items.push({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:'',crit:false});LE.dirty=true;leRender();const ins=document.querySelectorAll(`#leBox [data-lei^="${si}|"][data-lei$="|t"]`);ins[ins.length-1]?.focus();return}
+ if(a==='del'){S2[si].items.splice(ii,1)}
+ else if(a==='up'&&ii>0){const t=S2[si].items;[t[ii-1],t[ii]]=[t[ii],t[ii-1]]}
+ else if(a==='secUp'&&si>0){[S2[si-1],S2[si]]=[S2[si],S2[si-1]]}
+ else if(a==='delSec'){if(S2[si].items.length&&!confirm(`¿Quitar la sección "${S2[si].sec}" con sus ${S2[si].items.length} ítems?`))return;S2.splice(si,1)}
+ else if(a==='addSec'){S2.push({sec:'Nueva sección',items:[{id:'i'+Date.now().toString(36),t:'',crit:false}]})}
+ else if(a==='reset'){if(!confirm('¿Volver a la lista predeterminada? Se pierde la versión editada de esta empresa.'))return;const n=clone(E());delete n.listas[LE.tipo];saveEmp(n);LE={tipo:LE.tipo,secs:clone(CHECK[LE.tipo]||CHECK.particular),dirty:false};toast('Lista predeterminada restablecida')}
+ else if(a==='nuevoTipo'){
+  const nm=(prompt('Nombre del nuevo tipo de vehículo (por ejemplo: Buseta escolar, Montacargas):')||'').trim().slice(0,60);if(!nm)return;
+  const e=E(),T=tiposDe(e);if(Object.values(T).some(v=>v.toLowerCase()===nm.toLowerCase()))return toast('Ya existe un tipo con ese nombre');
+  const bases=Object.entries(T).map(([k,v],i)=>`${i+1}. ${v}`).join('\n');
+  const pick=prompt(`¿Con qué lista quiere empezar? Escriba el número (o deje vacío para empezar en blanco):\n${bases}`,'');
+  const keys=Object.keys(T),bk=keys[(+pick||0)-1];
+  const k='x'+Date.now().toString(36);const n=clone(e);n.tiposExtra={...(n.tiposExtra||{}),[k]:nm};n.tipos=[...n.tipos,k];
+  const secs=bk?clone(listaDe(bk,e.id)):[{sec:'Documentos',items:[{id:'doc_lic',t:'Licencia de conducción',crit:true,lab:RESP.v},{id:'doc_soat',t:'SOAT',crit:true,lab:RESP.v}]},{sec:'Seguridad',items:[{id:'i1',t:'',crit:false}]}];
+  n.listas={...(n.listas||{}),[k]:secs.filter(s=>s.items.some(i=>i.t))};if(!n.listas[k].length)n.listas[k]=[{sec:'Documentos',items:[{id:'doc_lic',t:'Licencia de conducción',crit:true,lab:RESP.v}]}];
+  TIPOS[k]=nm;saveEmp(n);LE={tipo:k,secs:clone(secs),dirty:true};toast(`Tipo "${nm}" creado. Ajuste la lista y pulse Guardar.`)}
+ else if(a==='delTipo'){const e=E(),k=LE.tipo,u=e.vehiculos.filter(v=>v.tipo===k).length;if(u)return toast(`No se puede borrar: ${u} vehículo(s) son de este tipo`);
+  if(!confirm(`¿Borrar el tipo "${TIPOS[k]}" y su lista?`))return;const n=clone(e);delete n.tiposExtra[k];if(n.listas)delete n.listas[k];n.tipos=n.tipos.filter(t=>t!==k);if(!n.tipos.length)n.tipos=['particular'];saveEmp(n);
+  LE={tipo:n.tipos[0],secs:clone(listaDe(n.tipos[0],e.id)),dirty:false};toast('Tipo borrado')}
+ if(a!=='reset'&&a!=='delTipo'&&a!=='nuevoTipo')LE.dirty=true;
+ leRender();
+});
 
 /* ---------- diálogos ---------- */
 let dlgOk=null;
@@ -1253,7 +1342,7 @@ function pdfIns(doc,r,first){
   body:[['Vehículo',`${r.placa}${v?' · '+v.desc:''}`,'Tipo',TIPOS[r.tipo]||r.tipo],['Conductor',r.cond+(r.ced?' · CC '+fmtCed(r.ced):''),'Kilometraje',Number(r.km||0).toLocaleString('es-CO')+' km'],['Fecha y hora',`${fmtD(r.dia)} ${r.hora}`,'Resultado',r._est]],
   didParseCell:d=>{if(d.row.index===2&&d.column.index===3){d.cell.styles.textColor=estCol(r._est);d.cell.styles.fontStyle='bold'}}});
  const [cr,cg,cb]=hex2rgb(e.color);
- const body=itemsOf(r.tipo).map(i=>[i.sec,i.t+(i.crit?' (crítico)':''),labOf(i,r.res?.[i.id]),r.notes?.[i.id]||'']);
+ const body=itemsOfR(r).map(i=>[i.sec,i.t+(i.crit?' (crítico)':''),labOf(i,r.res?.[i.id]),r.notes?.[i.id]||'']);
  doc.autoTable({startY:doc.lastAutoTable.finalY+4,head:[['Sección','Ítem','Resultado','Observación']],body,styles:{fontSize:8.5,cellPadding:1.8},headStyles:{fillColor:[cr,cg,cb],textColor:inkOn(e.color)==='#ffffff'?255:26},columnStyles:{0:{cellWidth:34},2:{cellWidth:22,fontStyle:'bold'}},
   didParseCell:d=>{if(d.section==='body'&&d.column.index===2){d.cell.styles.textColor=NEG.has(d.cell.raw)?[200,40,60]:['Cumple','Vigente','Al día'].includes(d.cell.raw)?[14,138,106]:[120,120,120]}}});
  y=doc.lastAutoTable.finalY+6;const H=doc.internal.pageSize.getHeight();
@@ -1328,7 +1417,7 @@ function wbFor(e,list,periodo){
  const X=window.XLSX,wb=X.utils.book_new();
  X.utils.book_append_sheet(wb,sheetOf([{Campo:'Empresa',Valor:e.nombre},{Campo:'NIT',Valor:e.nit},{Campo:'Ciudad',Valor:e.ciudad},{Campo:'Responsable PESV',Valor:e.responsable},{Campo:'Periodo',Valor:periodo},{Campo:'Inspecciones',Valor:list.length},{Campo:'Favorables',Valor:list.filter(r=>r._est==='Favorable').length},{Campo:'Con novedad',Valor:list.filter(r=>r._est==='Con novedad').length},{Campo:'Desfavorables',Valor:list.filter(r=>r._est==='Desfavorable').length},{Campo:'Generado',Valor:fmtD(TODAY)}],[22,50]),'Resumen');
  X.utils.book_append_sheet(wb,sheetOf(list.map(xRow),[11,7,9,20,26,14,11,8,18,14,12,40,60,40]),'Inspecciones');
- const det=[];list.forEach(r=>itemsOf(r.tipo).forEach(i=>det.push({Fecha:r.dia,Hora:r.hora,Placa:r.placa,Conductor:r.cond,Documento:fmtCed(r.ced),Sección:i.sec,Ítem:i.t,Crítico:i.crit?'Sí':'No',Resultado:labOf(i,r.res?.[i.id]),Observación:r.notes?.[i.id]||''})));
+ const det=[];list.forEach(r=>itemsOfR(r).forEach(i=>det.push({Fecha:r.dia,Hora:r.hora,Placa:r.placa,Conductor:r.cond,Documento:fmtCed(r.ced),Sección:i.sec,Ítem:i.t,Crítico:i.crit?'Sí':'No',Resultado:labOf(i,r.res?.[i.id]),Observación:r.notes?.[i.id]||''})));
  X.utils.book_append_sheet(wb,sheetOf(det,[11,7,9,26,14,24,46,8,11,40]),'Detalle por ítem');
  X.utils.book_append_sheet(wb,sheetOf(e.vehiculos.map(v=>{const L=list.filter(r=>r.veh===v.id);return{Placa:v.placa,Tipo:TIPOS[v.tipo],Descripción:v.desc,Inspecciones:L.length,'% favorables':L.length?pct(L.filter(r=>r._est==='Favorable').length,L.length):'',Novedades:L.reduce((a,r)=>a+r._nc.length,0),Desfavorables:L.filter(r=>r._est==='Desfavorable').length,Activo:v.activo===false?'No':'Sí'}}),[9,18,32,12,12,11,13,7]),'Por vehículo');
  return wb;
@@ -1373,7 +1462,7 @@ document.addEventListener('click',ev=>{
  else if(D.newcond){const x=condList(S.emp).find(c=>c.ced===D.newcond);condForm({id:'c'+Date.now().toString(36),nombre:x?.nombre||'',ced:D.newcond,cat:'',lic:'',activo:true,_new:true})}
  else if(D.veh){S.draft.veh=D.veh;S.draft.res={};S.draft.notes={};render()}
  else if(D.r){const[id,k]=D.r.split(':');setRes(id,k);updProg()}
- else if(D.allc!==undefined){const v=E().vehiculos.find(x=>x.id===S.draft.veh);if(!v)return;const secs=CHECK[v.tipo]||CHECK.particular;(D.allc==='*'?secs:[secs[+D.allc]]).forEach(s=>s.items.forEach(i=>{if(!S.draft.res[i.id])setRes(i.id,'C')}));updProg()}
+ else if(D.allc!==undefined){const v=E().vehiculos.find(x=>x.id===S.draft.veh);if(!v)return;const secs=listaDe(v.tipo,S.emp);(D.allc==='*'?secs:[secs[+D.allc]]).forEach(s=>s.items.forEach(i=>{if(!S.draft.res[i.id])setRes(i.id,'C')}));updProg()}
  else if(D.rm){const[k,i]=D.rm.split(':');const n=clone(E());n.alertas[k].splice(+i,1);saveEmp(n)}
  else if(D.add){const k=D.add,inp=$('#add_'+k),val=inp.value.trim();if(!val)return;
   if(k==='emails'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val))return toast('Ese correo no parece válido');
@@ -1381,7 +1470,7 @@ document.addEventListener('click',ev=>{
   const n=clone(E());if(n.alertas[k].includes(val))return toast('Ya está en la lista');n.alertas[k].push(val);saveEmp(n);toast('Destinatario agregado')}
  else if(D.color){const n=clone(E());n.color=D.color;saveEmp(n)}
  else if(D.act){const a=D.act;
-  if(a==='enlace')enlaceDlg();else if(a==='newEmp')newEmp();else if(a==='addVeh')vehForm();else if(a==='repPdf')exportRepPdf();else if(a==='comPdf')exportComPdf();else if(a==='comReset'){delete S.comEd[comKey()];saveComEd();render();toast('Texto automático restaurado')}else if(a==='rpReset'){delete S.rpEd[rpKey()];saveRpEd();render();toast('Análisis automático restaurado')}else if(a==='repXls')exportRepXls();else if(a==='allPdf')exportAllPdf();else if(a==='addComp')compForm();else if(a==='compTpl')exportCompTpl();else if(a==='compXls')exportCompXls();else if(a==='compPdf')exportCompPdf();else if(a==='addCond')condForm();else if(a==='docsPdf')exportDocsPdf();else if(a==='docsXls')exportDocsXls();
+  if(a==='enlace')enlaceDlg();else if(a==='newEmp')newEmp();else if(a==='addVeh')vehForm();else if(a==='listas')listasForm();else if(a==='repPdf')exportRepPdf();else if(a==='comPdf')exportComPdf();else if(a==='comReset'){delete S.comEd[comKey()];saveComEd();render();toast('Texto automático restaurado')}else if(a==='rpReset'){delete S.rpEd[rpKey()];saveRpEd();render();toast('Análisis automático restaurado')}else if(a==='repXls')exportRepXls();else if(a==='allPdf')exportAllPdf();else if(a==='addComp')compForm();else if(a==='compTpl')exportCompTpl();else if(a==='compXls')exportCompXls();else if(a==='compPdf')exportCompPdf();else if(a==='addCond')condForm();else if(a==='docsPdf')exportDocsPdf();else if(a==='docsXls')exportDocsXls();
   else if(a==='xls')exportXls(false);else if(a==='xlsHist')exportXls(true);else if(a==='xlsAll')exportXlsAll();
   else if(a==='pdfCons')consDlg();else if(a==='pdfSel')exportPdfIns([...S.sel]);
   else if(a==='more'){S.lim+=50;render()}
