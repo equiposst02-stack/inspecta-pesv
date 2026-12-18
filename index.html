@@ -659,7 +659,7 @@ function vVehiculos(){
  verifCard(e,'veh')+`
  <div class="row sec"><h2 class="sp">Documentación de vehículos</h2><button class="btn" data-act="docsXls">Excel</button><button class="btn pri" data-act="addVeh">Agregar vehículo</button></div>
  <div class="card" style="margin-top:12px;padding:8px 12px"><div class="scroll"><table class="stack"><thead><tr><th>Vehículo</th><th>SOAT</th><th>Técnico-mecánica</th><th>Pólizas RC</th><th>Tarjeta de operación</th><th>Comparendos</th><th>Revisado</th><th></th></tr></thead><tbody>
- ${e.vehiculos.map(v=>`<tr style="${v.activo===false?'opacity:.55':''}"><td><span class="pl">${esc(v.placa)}</span><br><span class="small mut">${esc(TIPOS[v.tipo])} · ${esc(v.desc)}${v.activo===false?' · inactivo':''}</span></td>${VDOCS.map(([k])=>`<td>${docCell(v.docs?.[k],e)}</td>`).join('')}<td>${mulCell(v.multas)}</td><td class="small mut">${v.verif?fmtS(v.verif):'-'}</td><td><button class="btn sm" data-editveh="${esc(v.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Aún no hay vehículos. Agrega el primero.</td></tr>'}
+ ${e.vehiculos.map(v=>`<tr style="${v.activo===false?'opacity:.55':''}"><td><span class="pl">${esc(v.placa)}</span><br><span class="small mut">${esc(TIPOS[v.tipo])} · ${esc([v.marca,v.linea,v.modelo].filter(Boolean).join(' ')||v.desc)}${v.activo===false?' · inactivo':''}</span></td>${VDOCS.map(([k])=>`<td>${docCell(v.docs?.[k],e)}</td>`).join('')}<td>${mulCell(v.multas)}</td><td class="small mut">${v.verif?fmtS(v.verif):'-'}</td><td><button class="btn sm" data-editveh="${esc(v.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Aún no hay vehículos. Agrega el primero.</td></tr>'}
  </tbody></table></div></div>
  <div class="sec card"><div class="row"><div class="sp"><h3>Listas de chequeo por tipo de vehículo</h3><p class="mut small" style="margin:4px 0 0">Cada tipo tiene su propia lista. Los ítems críticos dejan la inspección como desfavorable y disparan la alerta. Puede agregar, quitar o cambiar ítems y crear tipos de vehículo nuevos para esta empresa.</p></div><button class="btn pri" data-act="listas">Editar listas</button></div>
  <div class="chips" style="margin-top:10px">${e.tipos.map(k=>`<button class="chip" data-lista="${esc(k)}" style="cursor:pointer">${esc(TIPOS[k]||k)}: ${itemsOf(k,e.id).length} ítems, ${itemsOf(k,e.id).filter(i=>i.crit).length} críticos${e.listas&&e.listas[k]?' · editada':''}</button>`).join('')}</div></div>`;
@@ -685,14 +685,23 @@ function vehForm(v,rev){
  openDlg(`<h2>${v._new?'Nuevo vehículo':'Editar '+esc(v.placa)}</h2>
  <div class="f2"><label>Placa<input id="vPlaca" required maxlength="8" value="${esc(v.placa)}" style="text-transform:uppercase"></label>
  <label>Tipo<select id="vTipo">${Object.entries(tiposDe(e)).map(([k,n])=>`<option value="${k}" ${v.tipo===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
- <label>Descripción (marca, modelo, uso)<input id="vDesc" value="${esc(v.desc)}"></label>
+ <div class="f2"><label>Marca<input id="vMarca" maxlength="40" value="${esc(v.marca||'')}" placeholder="Ej.: Chevrolet"></label><label>Línea<input id="vLinea" maxlength="40" value="${esc(v.linea||'')}" placeholder="Ej.: Onix LT"></label>
+ <label>Modelo (año)<input id="vModelo" inputmode="numeric" maxlength="4" value="${esc(v.modelo||'')}" placeholder="Ej.: 2023"></label><label>Fecha de matrícula<input id="vMat" type="date" value="${esc(v.matricula||'')}"></label>
+ <label>Número VIN (chasis)<input id="vVin" maxlength="25" value="${esc(v.vin||'')}" style="text-transform:uppercase"></label><label>Número de motor<input id="vMotor" maxlength="30" value="${esc(v.motor||'')}" style="text-transform:uppercase"></label></div>
+ <label>Descripción o uso <span class="small">(opcional, la ve el conductor)</span><input id="vDesc" value="${esc(v.desc)}" placeholder="Ej.: Vehículo de enseñanza categoría B1"></label>
+ <div class="mut small" style="margin-top:4px">Datos del propietario</div>
+ <div class="f2"><label>Nombre o razón social<input id="vPNom" maxlength="80" value="${esc(v.prop?.nombre||'')}"></label><label>Tipo de documento<select id="vPTd">${['CC','NIT','CE','Pasaporte'].map(x=>`<option ${(v.prop?.td||'CC')===x?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label>Número de documento<input id="vPDoc" maxlength="20" value="${esc(v.prop?.doc||'')}"></label><label>Teléfono<input id="vPTel" inputmode="tel" maxlength="20" value="${esc(v.prop?.tel||'')}"></label>
+ <label>Correo<input id="vPMail" type="email" maxlength="80" value="${esc(v.prop?.correo||'')}"></label><label>Dirección<input id="vPDir" maxlength="100" value="${esc(v.prop?.dir||'')}"></label></div>
  <div class="f2">${VDOCS.map(([k,n,src])=>`<label>${n} vence <span class="small">(${src==='RUNT'?'consúltalo en el RUNT':'según el documento'})</span><input type="date" id="vd_${k}" value="${esc(v.docs[k]||'')}"></label>`).join('')}</div>
  <p class="small mut" style="margin:0">Comparendos pendientes: ${v.multas?.n||0}. Se registran uno por uno en la pestaña Comparendos.</p>
  <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="vAct" ${v.activo!==false?'checked':''}> Vehículo activo (se le exige inspección diaria)</label>
  <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="vRev" ${rev?'checked':''}> Revisado hoy en RUNT y SIMIT</label>
  <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div>`,()=>{
   const n=clone(E());const docs={};VDOCS.forEach(([k])=>{const x=$('#vd_'+k).value;if(x)docs[k]=x});
-  const o={id:v.id,placa:$('#vPlaca').value.trim().toUpperCase(),tipo:$('#vTipo').value,desc:$('#vDesc').value.trim(),docs,verif:$('#vRev').checked?TODAY:(v.verif||''),activo:$('#vAct').checked};
+  const g=id=>$(id).value.trim(),mk=[g('#vMarca'),g('#vLinea'),g('#vModelo')].filter(Boolean).join(' ');
+  const o={id:v.id,placa:$('#vPlaca').value.trim().toUpperCase(),tipo:$('#vTipo').value,desc:g('#vDesc')||mk,marca:g('#vMarca'),linea:g('#vLinea'),modelo:g('#vModelo'),matricula:g('#vMat'),vin:g('#vVin').toUpperCase(),motor:g('#vMotor').toUpperCase(),
+   prop:{nombre:g('#vPNom'),td:$('#vPTd').value,doc:g('#vPDoc'),tel:g('#vPTel'),correo:g('#vPMail'),dir:g('#vPDir')},docs,verif:$('#vRev').checked?TODAY:(v.verif||''),activo:$('#vAct').checked};
   if(!o.placa)return false;
   const i=n.vehiculos.findIndex(x=>x.id===v.id);if(i<0)n.vehiculos.push(o);else n.vehiculos[i]=o;
   if(!n.tipos.includes(o.tipo))n.tipos.push(o.tipo);
@@ -1124,7 +1133,7 @@ function vForm(){
  ${v?`
  <div class="step"><h3><em>3</em>Lista de chequeo · ${esc(TIPOS[v.tipo])}</h3>
   <div class="row small mut"><span class="sp" id="progT">${resp} de ${total} ítems respondidos</span><button class="btn sm" data-allc="*">Todo cumple</button></div><div class="prog"><i id="progB" style="width:${pct(resp,total)}%"></i></div>
-  ${secs.map((s,si)=>`<div class="secbar"><h3>${esc(s.sec)}</h3><button class="btn sm ghost" data-allc="${si}">Sección cumple</button></div>${s.items.map(i=>{const r=d.res[i.id];return `<div class="it ${r==='NC'?'nc':''}" id="it_${i.id}"><div class="q"><span>${esc(i.t)}${i.crit?'<span class="crit">Crítico</span>':''}</span><div class="tri">${['C','NC','NA'].map(k=>`<button type="button" class="${k} ${r===k?'on':''}" data-r="${i.id}:${k}">${k==='C'?(i.lab?.[0]||'Cumple'):k==='NC'?(i.lab?.[1]||'No'):'N/A'}</button>`).join('')}</div></div><input class="note" data-note="${i.id}" placeholder="¿Qué encontraste?" value="${esc(d.notes[i.id]||'')}"></div>`}).join('')}`).join('')}
+  ${secs.map((s,si)=>`<div class="secbar"><h3>${esc(s.sec)}</h3><button class="btn sm ghost" data-allc="${si}">Sección cumple</button></div>${s.items.map(i=>{const r=d.res[i.id];return `<div class="it ${r==='NC'?'nc':''}" id="it_${i.id}"><div class="q"><span>${esc(i.t)}</span><div class="tri">${['C','NC','NA'].map(k=>`<button type="button" class="${k} ${r===k?'on':''}" data-r="${i.id}:${k}">${k==='C'?(i.lab?.[0]||'Cumple'):k==='NC'?(i.lab?.[1]||'No'):'N/A'}</button>`).join('')}</div></div><input class="note" data-note="${i.id}" placeholder="¿Qué encontraste?" value="${esc(d.notes[i.id]||'')}"></div>`}).join('')}`).join('')}
  </div>
  <div class="step"><h3><em>4</em>Observaciones y fotos</h3><textarea id="dObs" placeholder="Observaciones generales (opcional)">${esc(d.obs)}</textarea>
   <label class="btn" style="margin-top:10px;display:inline-flex">Adjuntar fotos<input type="file" id="dFotos" accept="image/*" multiple style="display:none"></label><div class="thumbs" id="thumbs"></div>
@@ -1522,7 +1531,7 @@ function exportDocsPdf(){
 function exportDocsXls(){
  if(!libs('xls'))return;const e=E(),X=window.XLSX,wb=X.utils.book_new();
  const st=f=>f?docSt(f,e).t:'Sin dato';
- X.utils.book_append_sheet(wb,sheetOf(e.vehiculos.map(v=>{const o={Placa:v.placa,Tipo:TIPOS[v.tipo],Descripción:v.desc,Activo:v.activo===false?'No':'Sí'};VDOCS.forEach(([k,n])=>{o[n+' vence']=v.docs?.[k]||'';o[n+' estado']=st(v.docs?.[k])});o['Comparendos pendientes']=v.multas?.n||0;o['Valor pendiente']=v.multas?.valor||0;o['Última revisión']=v.verif||'';return o}),[9,18,30,7,12,14,12,14,12,14,12,14,12,14,14]),'Vehículos');
+ X.utils.book_append_sheet(wb,sheetOf(e.vehiculos.map(v=>{const o={Placa:v.placa,Tipo:TIPOS[v.tipo],Marca:v.marca||'',Línea:v.linea||'',Modelo:v.modelo||'','Fecha de matrícula':v.matricula||'',VIN:v.vin||'','Número de motor':v.motor||'',Propietario:v.prop?.nombre||'','Documento propietario':v.prop?.doc?`${v.prop.td||''} ${v.prop.doc}`.trim():'','Teléfono propietario':v.prop?.tel||'','Correo propietario':v.prop?.correo||'',Descripción:v.desc,Activo:v.activo===false?'No':'Sí'};VDOCS.forEach(([k,n])=>{o[n+' vence']=v.docs?.[k]||'';o[n+' estado']=st(v.docs?.[k])});o['Comparendos pendientes']=v.multas?.n||0;o['Valor pendiente']=v.multas?.valor||0;o['Última revisión']=v.verif||'';return o}),[9,18,30,7,12,14,12,14,12,14,12,14,12,14,14]),'Vehículos');
  X.utils.book_append_sheet(wb,sheetOf(e.conductores.map(c=>({Conductor:c.nombre,Documento:fmtCed(c.ced),Categoría:c.cat||'',Activo:c.activo===false?'No':'Sí','Licencia vence':c.lic||'','Estado licencia':st(c.lic),'Comparendos pendientes':c.multas?.n||0,'Valor pendiente':c.multas?.valor||0,'Última revisión':c.verif||''})),[28,14,10,7,14,16,12,14,14]),'Conductores');
  saveFile(`Estado_documental_${slug(e.nombre)}_${TODAY}.xlsx`,wbBlob(wb));
 }
