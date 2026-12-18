@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspecta PESV</title>
+<meta name="theme-color" content="#0b5d63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--pan:#ffffff;--pan2:#eef1f7;--line:#e2e6ef;--ink:#14161a;--mut:#5d6474;--dusk:#8a93a8;--rose:#0b5d63;--acc:#0b5d63;--ok:#0e8a6a;--warn:#c27c0e;--bad:#d0344d;--fav:#7fc8b0;--brand:#d6334a;--brandInk:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-weight:500;font-size:clamp(32px,4.4vw,50px);letter-spacing:-.02em}
+h2{font-weight:500;font-size:22px}
+h3{font-weight:600;font-size:16px}
+a{color:var(--rose)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--rose)}
+input[type=color]{padding:4px;width:64px}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--dusk)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.scroll{overflow-x:auto}
+
+/* shell */
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);z-index:20}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Inter Tight";font-size:20px;font-weight:700}
+.logo i{font-style:normal;font-weight:300;color:var(--dusk)}
+.seg{display:flex;background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--mut);min-height:36px}
+.seg button.on{background:var(--acc);color:#fff}
+.sync{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.sync b{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.sync.live b{background:var(--ok)}
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 65px)}
+aside{background:var(--pan);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+aside .lab{font-size:12px;color:var(--dusk);padding:12px 10px 6px}
+.ent{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:0;background:none;text-align:left;width:100%;min-height:48px}
+.ent:hover{background:var(--pan2)}
+.ent.on{background:#e6f0f0}
+.ent .nm{flex:1;font-size:14px;font-weight:500;line-height:1.25}
+.dot{min-width:22px;height:22px;border-radius:11px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.lg{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;overflow:hidden;background:var(--c);color:var(--ci)}
+.lg img{width:100%;height:100%;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:inherit}
+.lg.big{width:64px;height:64px;border-radius:16px;font-size:24px}
+main{padding:24px clamp(16px,3vw,36px) 60px;max-width:1300px;width:100%}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}aside{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}aside .lab{display:none}.ent{width:auto;flex:none}.ent .nm{white-space:nowrap}.top{flex-wrap:wrap}}
+
+/* company band */
+.band{margin:-24px calc(-1*clamp(16px,3vw,36px)) 22px;padding:26px clamp(16px,3vw,36px) 0;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 14%,#fff),#fff);border-bottom:1px solid var(--line)}
+.band .who{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.band .who .info{flex:1 1 260px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:20px}
+.tabs a{flex:none;padding:12px 14px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--ink);border-color:var(--brand)}
+
+/* cards */
+.card{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 1px 3px rgba(20,22,26,.05)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.kpi{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(20,22,26,.04)}
+.kpi b{display:block;font-family:"Inter Tight";font-weight:500;font-size:40px;line-height:1.05;letter-spacing:-.02em}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.alert b{color:var(--bad)}
+.kpi.good b{color:var(--ok)}
+.sec{margin-top:26px}
+.sec>h2{margin-bottom:12px}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px}
+.filters label{flex:1 1 150px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;min-height:34px;color:var(--mut)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:3px;height:200px;padding-top:10px}
+.chart .c{flex:1;display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.chart .c i{display:block;width:100%}
+.chart .c:hover{filter:brightness(1.25)}
+.xl{display:flex;gap:3px;font-size:11px;color:var(--mut);margin-top:6px}
+.xl span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 10px;align-items:center;font-size:14px}
+.hb .bar{grid-column:1/-1;height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.hb .bar i{display:block;height:100%;background:var(--bad);border-radius:4px}
+.hb em{font-style:normal;text-align:right;font-weight:600}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:#f8fafc}
+.b{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:#e3f5ee;color:var(--ok)}
+.b-w{background:#fdf1dc;color:var(--warn)}
+.b-bad{background:#fbe5e9;color:var(--bad)}
+.b-n{background:var(--pan2);color:var(--mut)}
+.pl{font-family:"Inter Tight";font-weight:700;letter-spacing:.04em;background:#f7d64a;border:1px solid #d9b92c;color:#1a1a1a;border-radius:5px;padding:1px 7px;font-size:13px;white-space:nowrap}
+
+/* panorama */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:26px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.ecard{box-shadow:0 1px 3px rgba(20,22,26,.06);background:var(--pan);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;text-align:left;padding:0;width:100%}
+.ecard:hover{border-color:var(--dusk)}
+.ecard .hd{background:var(--c);color:var(--ci);padding:18px;display:flex;gap:12px;align-items:center}
+.ecard .hd .lg{background:#fff;color:var(--c)}
+.ecard .bd{padding:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ecard .bd b{display:block;font-family:"Inter Tight";font-size:28px;font-weight:500}
+.ecard .bd span{font-size:12px;color:var(--mut)}
+.spark{display:flex;align-items:flex-end;gap:2px;height:40px;padding:0 18px 18px}
+.spark i{flex:1;background:var(--fav);border-radius:2px 2px 0 0;min-height:2px}
+.spark i.x{background:var(--bad)}
+
+/* alerts */
+.al{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.al:last-child{border-bottom:0}
+.al .s{width:4px;border-radius:2px;flex:none}
+.al p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-size:14px}
+.tag button{border:0;background:var(--pan2);border-radius:50%;width:26px;height:26px;color:var(--mut)}
+.sw{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}
+.sw:last-child{border-bottom:0}
+.sw span{flex:1}
+.wa{background:#dcf8c6;border-radius:14px;padding:14px;font-size:14px;white-space:pre-wrap;color:#14161a;max-width:420px}
+
+/* driver */
+.drv{max-width:620px;margin:0 auto}
+.dhead{background:var(--brand);color:var(--brandInk);border-radius:22px;padding:20px;display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.dhead .lg{background:#fff;color:var(--brand)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vbtn{background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:grid;gap:6px}
+.vbtn.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,#fff)}
+.vbtn small{color:var(--mut);font-size:12px;line-height:1.3}
+.step{margin-top:18px}
+.step>h3{margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.step>h3 em{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--brandInk);display:grid;place-items:center;font-size:13px}
+.it{padding:12px 0;border-bottom:1px solid var(--line)}
+.it .q{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.it .q span{flex:1 1 220px;font-size:15px}
+.tri{display:flex;gap:6px}
+.tri button{min-width:56px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);font-weight:700;font-size:13px;color:var(--mut)}
+.tri button.C.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tri button.NC.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.tri button.NA.on{background:var(--dusk);color:#fff;border-color:var(--dusk)}
+.crit{font-size:11px;font-weight:700;color:var(--bad);border:1px solid var(--bad);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.it .note{margin-top:8px;display:none}
+.it.nc .note{display:block}
+.secbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;background:var(--brand);transition:width .2s}
+canvas.sig{width:100%;height:170px;background:#fff;border:2px dashed #c9cfdc;border-radius:14px;touch-action:none;display:block}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.result{text-align:center;padding:30px 20px}
+.result .ic{width:84px;height:84px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:40px;font-weight:700}
+.stop{background:#fdeef1;border:1px solid var(--bad);border-radius:16px;padding:16px;text-align:left;margin-top:16px}
+
+dialog{box-shadow:0 20px 60px rgba(20,22,26,.25);background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:0;width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(20,22,26,.45)}
+dialog form{padding:22px;display:grid;gap:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}
+#toast.on{opacity:1}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.pdfprev{background:#fff;color:#222;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px}
+.pdfprev .h{background:var(--brand);color:var(--brandInk);padding:12px 14px;display:flex;gap:10px;align-items:center}
+.pdfprev .h .lg{background:#fff;color:var(--brand)}
+.pdfprev .t{padding:12px 14px}
+.note-demo{font-size:12px;color:var(--dusk);margin-top:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.modo-drv #userBox,.modo-drv #sync{display:none!important}.login{max-width:420px;margin:6vh auto}.login .card{display:grid;gap:14px}
+.qrBox{display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.qrBox img{width:220px;height:220px;image-rendering:pixelated}
+.linkTx{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all;background:var(--pan2);border-radius:10px;padding:10px 12px}
+.firmaBox{border:1px dashed var(--line);border-radius:12px;background:#fff;height:110px;display:grid;place-items:center;margin:12px 0;padding:8px}.firmaBox img{max-height:94px;max-width:100%}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b5d63"/><path d="M9 16.5l4.5 4.5L23 11" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Inspecta <i>PESV</i></div>
+  
+  <div class="sp"></div>
+  <div id="sync" class="sync"><b></b><span>Conectando…</span></div>
+  <div id="userBox" class="row" style="display:none;flex-wrap:nowrap;gap:10px"><span class="mut small" id="userMail"></span><button class="btn sm ghost" id="logout">Salir</button></div>
+</header>
+<div class="shell" id="shell">
+  <aside id="side"></aside>
+  <main id="main"><p class="mut">Cargando…</p></main>
+</div>
+<dialog id="dlg"><form id="dlgf"></form></dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return dkey(d)};
+const diff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const TODAY=dkey(new Date());
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fmtD=s=>{const d=parseD(s);return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`};
+const fmtS=s=>{const d=parseD(s);return `${d.getDate()} ${MES[d.getMonth()]}`};
+const pct=(a,b)=>b?Math.round(a*100/b):0;
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const okLogo=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const okColor=s=>/^#[0-9a-fA-F]{6}$/.test(s||'')?s:'#8f7aa8';
+const hex2rgb=h=>{h=okColor(h);return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))};
+const inkOn=h=>{const [r,g,b]=hex2rgb(h);return (r*299+g*587+b*114)/1000>150?'#1a0f1f':'#ffffff'};
+const ini=n=>String(n||'?').replace(/\b(S\.?A\.?S\.?|LTDA\.?|S\.?A\.?|DEL|DE|LA|LOS|Y)\b/gi,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hash=s=>[...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261);
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---------- listas de chequeo por tipo ---------- */
+const L=(sec,arr)=>({sec,items:arr.map(([id,t,c,lab])=>({id,t,crit:!!c,lab}))});
+const VV=['Vigente','Vencida'],VO=['Vigente','Vencido'],MU=['Al día','Pendiente'];
+const MUL=['doc_mul','Comparendos (multas) del conductor y del vehículo',0,MU];
+const labOf=(i,v)=>v==='C'?(i.lab?.[0]||'Cumple'):v==='NC'?(i.lab?.[1]||'No cumple'):v==='NA'?'N/A':'-';
+const NEG=new Set(['No cumple','Vencida','Vencido','Pendiente']);
+const DOCS=[['doc_lic','Licencia de conducción',1,VV],['doc_soat','SOAT',1,VO],['doc_rtm','Revisión técnico-mecánica',1,VV],MUL];
+const CHECK={
+ ambulancia:[
+  L('Documentos',[...DOCS,['doc_hab','Habilitación del servicio y tarjeta de propiedad',0,VV]]),
+  L('Seguridad activa',[['fre','Frenos de servicio y de emergencia',1],['dir','Dirección sin juego anormal',1],['llan','Llantas: presión, labrado mínimo 2 mm, sin cortes',1],['rep','Llanta de repuesto y kit de carretera']]),
+  L('Luces y señales',[['luz','Luces altas, bajas, stop y reversa',1],['dirc','Direccionales y luces de parqueo'],['sir','Sirena y balizas de emergencia',1],['pito','Pito']]),
+  L('Niveles y motor',[['acei','Nivel de aceite de motor'],['refr','Nivel de refrigerante'],['liqf','Líquido de frenos',1],['fug','Sin fugas visibles'],['bat','Batería y bornes']]),
+  L('Cabina y seguridad pasiva',[['cint','Cinturones de seguridad (conductor y paciente)',1],['esp','Espejos y vidrios en buen estado'],['limp','Limpiabrisas'],['ext','Extintor vigente y cargado',1]]),
+  L('Equipo de atención',[['oxi','Oxígeno: cilindros con carga suficiente',1],['cam','Camilla principal y anclajes',1],['dea','Desfibrilador (DEA) operativo',1],['bot','Botiquín y medicamentos completos'],['asp','Aspirador de secreciones'],['inm','Inmovilizadores y collares cervicales']]),
+  L('Bioseguridad',[['des','Desinfección del compartimiento del paciente'],['res','Guardián y bolsas de residuos'],['epp','EPP disponible para la tripulación']])],
+ moto:[
+  L('Documentos',[['doc_lic','Licencia de conducción A2',1,VV],['doc_soat','SOAT',1,VO],['doc_rtm','Revisión técnico-mecánica',1,VV],MUL]),
+  L('Elementos de protección',[['cas','Casco certificado con visor y barbuquejo',1],['chal','Chaleco o prenda reflectiva'],['guan','Guantes y protección de rodillas y codos'],['imp','Impermeable']]),
+  L('Frenos y llantas',[['fdel','Freno delantero',1],['ftra','Freno trasero',1],['llan','Llantas: presión y labrado',1],['rin','Rines y radios sin daños']]),
+  L('Luces y mandos',[['luz','Farola delantera y stop',1],['dirc','Direccionales'],['pito','Pito'],['esp','Espejos retrovisores (2)'],['acel','Acelerador y clutch con retorno']]),
+  L('Mecánica',[['cad','Cadena: tensión y lubricación',1],['acei','Nivel de aceite'],['fug','Sin fugas de combustible o aceite',1],['susp','Suspensión y tijera']])],
+ ensenanza:[
+  L('Documentos',[...DOCS,['doc_ins','Licencia de instructor y tarjeta de servicio',0,VV]]),
+  L('Doble mando',[['fdm','Freno auxiliar del instructor',1],['cdm','Clutch auxiliar del instructor'],['edm','Espejo retrovisor del instructor'],['avi','Aviso "Enseñanza" visible']]),
+  L('Seguridad',[['fre','Frenos de servicio y de parqueo',1],['dir','Dirección',1],['llan','Llantas: presión y labrado',1],['luz','Luces delanteras, traseras y stop',1],['dirc','Direccionales'],['cint','Cinturones de seguridad',1]]),
+  L('Equipos y niveles',[['ext','Extintor vigente',1],['bot','Botiquín'],['kit','Kit de carretera'],['acei','Nivel de aceite'],['refr','Nivel de refrigerante']])],
+ particular:[
+  L('Documentos',DOCS),
+  L('Seguridad',[['fre','Frenos',1],['dir','Dirección',1],['llan','Llantas: presión y labrado',1],['luz','Luces delanteras, traseras y stop',1],['dirc','Direccionales'],['cint','Cinturones de seguridad',1],['limp','Limpiabrisas'],['esp','Espejos']]),
+  L('Niveles',[['acei','Nivel de aceite'],['refr','Nivel de refrigerante'],['liqf','Líquido de frenos',1],['fug','Sin fugas visibles']]),
+  L('Equipo de carretera',[['ext','Extintor vigente',1],['bot','Botiquín'],['kit','Kit de carretera'],['rep','Llanta de repuesto']])],
+ camion:[
+  L('Documentos',[['doc_lic','Licencia C2 o C3',1,VV],['doc_soat','SOAT',1,VO],['doc_rtm','Revisión técnico-mecánica',1,VV],MUL,['doc_man','Manifiesto o remisión de carga']]),
+  L('Frenos y llantas',[['fre','Sistema de frenos y presión de aire',1],['fpar','Freno de parqueo',1],['llan','Llantas: presión y labrado',1],['rep','Llanta de repuesto'],['cun','Tacos o cuñas']]),
+  L('Luces y señalización',[['luz','Luces delanteras, traseras y stop',1],['dirc','Direccionales'],['refl','Cintas reflectivas'],['alarm','Alarma de reversa',1]]),
+  L('Carga',[['amar','Carga asegurada con amarres o carpa',1],['sobre','Sin sobrepeso ni sobredimensión',1],['plat','Platón o furgón en buen estado']]),
+  L('Motor y cabina',[['acei','Nivel de aceite'],['refr','Nivel de refrigerante'],['fug','Sin fugas visibles'],['cint','Cinturón de seguridad',1],['esp','Espejos'],['ext','Extintor vigente',1],['bot','Botiquín']])]
+};
+const TIPOS={ambulancia:'Ambulancia',moto:'Motocicleta',ensenanza:'Vehículo de enseñanza',particular:'Vehículo particular',camion:'Camión'};
+const itemsOf=t=>(CHECK[t]||CHECK.particular).flatMap(s=>s.items.map(i=>({...i,sec:s.sec})));
+
+/* ---------- empresas de ejemplo ---------- */
+const ALERT0=()=>({emails:[],wa:[],critico:true,cualquier:false,sinInsp:true,hora:'08:00',semanal:true,docs:true,diasDoc:30,multas:true});
+const VERIF0=()=>({freq:'semanal'});
+const DEFAULTS={};const DEFAULTS0={
+ vida:{id:'vida',demo:true,nombre:'Ambulancias Vida Andina S.A.S.',nit:'901.234.567-8',ciudad:'Bogotá D.C.',direccion:'Cra 15 # 93-40, oficina 302',telefono:'601 745 2200',correo:'contacto@vida-andina.example',responsable:'Laura Restrepo Gómez',cargo:'Coordinadora SST y PESV',color:'#d6334a',modo:'digital',tipos:['ambulancia','particular'],
+  alertas:{...ALERT0(),emails:['sst@vida-andina.example','gerencia@vida-andina.example','mantenimiento@vida-andina.example'],wa:['+57 300 000 0142','+57 300 000 0199']},
+  vehiculos:[
+   {id:'v1',placa:'JKT482',tipo:'ambulancia',desc:'TAB · Mercedes-Benz Sprinter 2022',docs:{soat:addDays(TODAY,140),rtm:addDays(TODAY,60),polRC:addDays(TODAY,200),top:addDays(TODAY,120)},verif:addDays(TODAY,-3),activo:true},
+   {id:'v2',placa:'LPN215',tipo:'ambulancia',desc:'TAM · Renault Master 2021',docs:{soat:addDays(TODAY,25),rtm:addDays(TODAY,9),polRC:addDays(TODAY,90),top:addDays(TODAY,120)},verif:addDays(TODAY,-3),activo:true},
+   {id:'v3',placa:'GHW903',tipo:'ambulancia',desc:'TAB · Toyota Hiace 2020',docs:{soat:addDays(TODAY,4),rtm:addDays(TODAY,170),polRC:addDays(TODAY,-2),top:addDays(TODAY,120)},verif:addDays(TODAY,-3),activo:true},
+   {id:'v4',placa:'MRS660',tipo:'ambulancia',desc:'TAB · Chevrolet NHR 2019',docs:{soat:addDays(TODAY,250),rtm:addDays(TODAY,90),polRC:addDays(TODAY,300),top:addDays(TODAY,120)},verif:addDays(TODAY,-3),activo:true},
+   {id:'v5',placa:'KZD117',tipo:'particular',desc:'Coordinación · Renault Duster 2023',docs:{soat:addDays(TODAY,100),rtm:addDays(TODAY,300),polRC:addDays(TODAY,180)},verif:addDays(TODAY,-3),activo:true}],
+  demoCond:[
+   {id:'c1',nombre:'Andrés Felipe Rojas',cedula:'1.020.345.678',lic:addDays(TODAY,400)},
+   {id:'c2',nombre:'Luisa Fernanda Ortiz',cedula:'52.987.123',lic:addDays(TODAY,12)},
+   {id:'c3',nombre:'Carlos Mario Pineda',cedula:'80.456.789',lic:addDays(TODAY,700)},
+   {id:'c4',nombre:'Diana Marcela Vargas',cedula:'1.015.222.333',lic:addDays(TODAY,320)},
+   {id:'c5',nombre:'Jhon Edison Castaño',cedula:'79.888.111',lic:addDays(TODAY,90)},
+   {id:'c6',nombre:'Paola Andrea Gil',cedula:'1.032.444.555',lic:addDays(TODAY,510)}],
+  conductores:'auto5'},
+ rapido:{id:'rapido',demo:true,nombre:'Mensajería Rápida del Valle',nit:'900.876.543-1',ciudad:'Cali',direccion:'Av. 6N # 23-51',telefono:'602 485 1100',correo:'operaciones@rapido-valle.example',responsable:'Andrés Felipe Muñoz',cargo:'Líder del PESV',color:'#1f6fd6',modo:'mixto',tipos:['moto','camion'],
+  alertas:{...ALERT0(),emails:['pesv@rapido-valle.example','operaciones@rapido-valle.example'],wa:['+57 300 000 0311','+57 300 000 0377','+57 300 000 0402']},
+  vehiculos:[
+   {id:'m1',placa:'FTR41G',tipo:'moto',desc:'Yamaha XTZ 150',docs:{soat:addDays(TODAY,200),rtm:addDays(TODAY,45)},verif:addDays(TODAY,-3),activo:true},
+   {id:'m2',placa:'BQK28E',tipo:'moto',desc:'Honda CB 125F',docs:{soat:addDays(TODAY,-3),rtm:addDays(TODAY,120)},verif:addDays(TODAY,-3),activo:true},
+   {id:'m3',placa:'HNX90F',tipo:'moto',desc:'Suzuki GN 125',docs:{soat:addDays(TODAY,80),rtm:addDays(TODAY,13)},verif:addDays(TODAY,-3),activo:true},
+   {id:'m4',placa:'CMZ55D',tipo:'moto',desc:'AKT NKD 125',docs:{soat:addDays(TODAY,310),rtm:addDays(TODAY,210)},verif:addDays(TODAY,-3),activo:true},
+   {id:'m5',placa:'DLP73G',tipo:'moto',desc:'Bajaj Boxer CT100',docs:{soat:addDays(TODAY,150),rtm:addDays(TODAY,150)},verif:addDays(TODAY,-3),activo:true},
+   {id:'m6',placa:'EWS12F',tipo:'moto',desc:'Honda XR150L',docs:{soat:addDays(TODAY,60),rtm:addDays(TODAY,240)},verif:addDays(TODAY,-3),activo:true},
+   {id:'t1',placa:'SXP415',tipo:'camion',desc:'Chevrolet NPR furgón 2018',docs:{soat:addDays(TODAY,190),rtm:addDays(TODAY,75),polRC:addDays(TODAY,22)},verif:addDays(TODAY,-3),activo:true}],
+  demoCond:[
+   {id:'d1',nombre:'Brayan Stiven Mosquera',cedula:'1.144.555.666',lic:addDays(TODAY,230)},
+   {id:'d2',nombre:'Kevin Andrés Lozano',cedula:'1.107.333.222',lic:addDays(TODAY,600)},
+   {id:'d3',nombre:'Yeison David Caicedo',cedula:'1.143.888.999',lic:addDays(TODAY,-8)},
+   {id:'d4',nombre:'Sebastián Muñoz Ríos',cedula:'1.130.111.444',lic:addDays(TODAY,410)},
+   {id:'d5',nombre:'Duván Alexis Ortega',cedula:'94.555.666',lic:addDays(TODAY,150)},
+   {id:'d6',nombre:'Jhonatan Valencia',cedula:'1.112.777.888',lic:addDays(TODAY,350)},
+   {id:'d7',nombre:'Ricardo Ospina Mejía',cedula:'16.789.012',lic:addDays(TODAY,520)}],
+  conductores:'auto6'}
+};
+
+const CATS=['A1','A2','B1','B2','B3','C1','C2','C3'];
+Object.values(DEFAULTS0).forEach(e=>{const k=+String(e.conductores).replace('auto','');const amb=e.id==='vida';
+ e.conductores=e.demoCond.slice(0,k).map((c,i)=>({id:c.id,nombre:c.nombre,ced:c.cedula.replace(/\D/g,''),cat:amb?(i===4?'B1':'C1'):(c.id==='d7'?'C2':'A2'),lic:c.lic,verif:addDays(TODAY,-3),activo:true}));
+ e.verif={freq:'semanal'};
+ const OLD={v2:-9,v3:-9,m3:-12,t1:-12,c2:-10,d3:-8};[...e.vehiculos,...e.conductores].forEach(x=>{if(OLD[x.id])x.verif=addDays(TODAY,OLD[x.id])});
+});
+/* datos históricos de ejemplo, generados igual en cada visita */
+const HOT=new Set(['llan','luz','dirc','cad','oxi','bot','des','acei','esp','cas']);
+function genDemo(e){
+ const r=mulberry(hash(e.id)),out=[],veh=e.vehiculos,con=e.demoCond;
+ veh.forEach((v,vi)=>{
+  let km=20000+Math.floor(r()*60000);const bad=vi===1?3.2:vi===3?1.8:1;const its=itemsOf(v.tipo);
+  for(let d=59;d>=0;d--){
+   const dia=addDays(TODAY,-d),wd=parseD(dia).getDay();
+   const p=d===0?(vi%3===0?0:.95):(wd===0?.55:.9);
+   if(r()>p){km+=20;continue}
+   km+=60+Math.floor(r()*140);
+   const c=con[(vi+(r()<.18?1+Math.floor(r()*3):0))%con.length];
+   const res={},notes={};
+   its.forEach(it=>{const pr=.0028*bad*(HOT.has(it.id)?3.5:1);const x=r();res[it.id]=x<pr?'NC':(it.id==='rep'&&x>.97?'NA':'C');if(res[it.id]==='NC')notes[it.id]=NOTE[it.id]||'Novedad reportada por el conductor'});
+   const h=5+Math.floor(r()*3),m=Math.floor(r()*60);
+   out.push({id:`demo-${e.id}-${v.id}-${dia}`,emp:e.id,veh:v.id,placa:v.placa,tipo:v.tipo,cond:c.nombre,ced:c.cedula.replace(/\D/g,''),dia,hora:`${pad(h)}:${pad(m)}`,km,origen:e.modo==='mixto'&&r()<.3?'papel':'app',res,notes,obs:'',firma:null,demo:true});
+  }
+ });
+ return out;
+}
+const NOTE={llan:'Llanta trasera derecha con desgaste irregular',luz:'Stop izquierdo fundido',dirc:'Direccional delantera derecha no enciende',cad:'Cadena destensionada',oxi:'Cilindro portátil por debajo de 500 psi',bot:'Faltan gasas y solución salina',des:'Pendiente desinfección terminal',acei:'Nivel de aceite por debajo del mínimo',esp:'Espejo izquierdo fisurado',cas:'Visor del casco rayado',fre:'Pedal de freno esponjoso',sir:'Sirena intermitente',dea:'Batería del DEA con advertencia'};
+
+/* ---------- comparendos ---------- */
+const INFCAT=['Velocidad','Semáforo y señales','Documentos','Estacionamiento','Cinturón o casco','Celular al conducir','Alcohol','Otras'];
+const CODES=[['C29','Conducir a velocidad superior a la máxima permitida','Velocidad'],['D04','No detenerse ante luz roja o amarilla del semáforo','Semáforo y señales'],['C14','Transitar por sitios restringidos o en horas prohibidas','Semáforo y señales'],['C02','Estacionar en sitio prohibido','Estacionamiento'],['D02','Conducir sin portar el SOAT','Documentos'],['C35','No realizar la revisión técnico-mecánica','Documentos'],['B01','Conducir sin portar la licencia de conducción','Documentos'],['C06','No usar el cinturón de seguridad','Cinturón o casco'],['C24','Conducir motocicleta sin casco o sin chaleco reflectivo','Cinturón o casco'],['C38','Usar el celular mientras se conduce','Celular al conducir'],['F','Conducir en estado de embriaguez','Alcohol']];
+const ESTADOS=['Pendiente','Acuerdo de pago','En impugnación','Pagado','Exonerado'],OPEN=new Set(['Pendiente','Acuerdo de pago','En impugnación']);
+const catOf=c=>(CODES.find(x=>x[0]===String(c||'').toUpperCase())||[])[2]||'Otras';
+function genComp(e){
+ const r=mulberry(hash('cmp'+e.id)),out=[],vs=e.vehiculos,cs=e.demoCond,moto=e.id==='rapido';
+ const W=moto?[['C24',4],['C29',4],['D04',3],['C02',2],['C14',2],['C38',2],['D02',1]]:[['C29',5],['D04',2],['C02',2],['C38',1],['C06',1]];
+ const pick=()=>{let t=W.reduce((a,b)=>a+b[1],0)*r();for(const[c,w]of W){if((t-=w)<0)return c}return W[0][0]};
+ const VAL={C29:604100,D04:1208200,C14:604100,C02:604100,D02:1208200,C35:604100,B01:302000,C06:604100,C24:604100,C38:604100};
+ const n=moto?22:11;
+ const fixed=moto?[['m2','d1','C24',-20,'Pendiente'],['t1','d7','C29',-35,'Pendiente'],['t1','d7','C02',-12,'Acuerdo de pago'],['m3','d3','D04',-40,'Pendiente'],['m3','d3','C24',-15,'En impugnación']]:[['v2','c5','C29',-25,'Pendiente']];
+ const mk=(vid,cid,code,d,est,i)=>{const v=vs.find(x=>x.id===vid),c=cs.find(x=>x.id===cid);return{id:`demo-c-${e.id}-${i}`,emp:e.id,num:`${moto?'76001':'11001'}000000${String(4000+i*37).padStart(5,'0')}`,fecha:addDays(TODAY,d),placa:v.placa,ced:c.cedula.replace(/\D/g,''),nombre:c.nombre,codigo:code,desc:(CODES.find(x=>x[0]===code)||[])[1]||'',cat:catOf(code),valor:VAL[code]||604100,estado:est,obs:'',demo:true}};
+ fixed.forEach((f,i)=>out.push(mk(...f,i)));
+ for(let i=fixed.length;i<n;i++){const vi=Math.floor(r()*vs.length),ci=(vi+(r()<.3?1:0))%cs.length;out.push(mk(vs[vi].id,cs[ci].id,pick(),-45-Math.floor(r()*320),r()<.85?'Pagado':'Exonerado',i))}
+ return out;
+}
+let compCache={};
+
+/* ---------- estado y persistencia ---------- */
+const S={emps:{},order:[],ins:[],emp:'vida',f:{desde:addDays(TODAY,-29),hasta:TODAY,veh:'',cond:'',res:''},sel:new Set(),lim:50,draft:null,done:null};
+const store={emps:{},ins:{},comp:{}};
+let db=null,demoCache={};
+const LS='inspecta.v1';
+try{S.emp=localStorage.getItem(LS+'.emp')||''}catch(x){}
+const saveLocal=()=>{};
+
+function evalIns(r){
+ const its=itemsOf(r.tipo),nc=[],crit=[];
+ its.forEach(it=>{if(r.res?.[it.id]==='NC'){nc.push(it);if(it.crit)crit.push(it)}});
+ r._nc=nc;r._crit=crit;r._est=crit.length?'Desfavorable':nc.length?'Con novedad':'Favorable';return r;
+}
+function rebuild(){
+ const emps={};
+ Object.values(DEFAULTS).forEach(e=>emps[e.id]=clone(e));
+ Object.entries(store.emps).forEach(([id,e])=>{if(e&&e.nombre)emps[id]={...ALERT0wrap(e),id}});
+ S.emps=emps;
+ S.order=[...Object.keys(DEFAULTS),...Object.keys(emps).filter(k=>!DEFAULTS[k]).sort((a,b)=>emps[a].nombre.localeCompare(emps[b].nombre))];
+ if(!emps[S.emp])S.emp=S.order[0];
+ const all=[];
+ S.order.forEach(id=>{const e=emps[id];if(e.demo&&DEFAULTS[id]){demoCache[id]=demoCache[id]||genDemo(DEFAULTS[id]);all.push(...demoCache[id])}});
+ Object.values(store.ins).forEach(r=>{if(r&&r.emp&&r.dia)all.push({...r})});
+ all.forEach(evalIns);
+ all.sort((a,b)=>(b.dia+b.hora).localeCompare(a.dia+a.hora));
+ S.ins=all;
+ const comps={};
+ S.order.forEach(id=>{if(emps[id].demo&&DEFAULTS[id]){compCache[id]=compCache[id]||genComp(DEFAULTS[id]);compCache[id].forEach(c=>comps[c.id]=c)}});
+ Object.values(store.comp).forEach(c=>{if(c&&c.id&&c.emp)comps[c.id]={...c}});
+ S.comps=Object.values(comps).filter(c=>!c.deleted).map(c=>({...c,cat:c.cat||catOf(c.codigo)})).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+ S.order.forEach(id=>{const e=emps[id],open=S.comps.filter(c=>c.emp===id&&OPEN.has(c.estado));
+  e.vehiculos.forEach(v=>{const L=open.filter(c=>c.placa===v.placa);v.multas={n:L.length,valor:L.reduce((a,c)=>a+(+c.valor||0),0)}});
+  e.conductores.forEach(d=>{const L=open.filter(c=>c.ced===d.ced);d.multas={n:L.length,valor:L.reduce((a,c)=>a+(+c.valor||0),0)}});});
+ render();
+}
+function ALERT0wrap(e){const c=clone(e);c.alertas={...ALERT0(),...(c.alertas||{})};c.vehiculos=c.vehiculos||[];c.conductores=Array.isArray(c.conductores)?c.conductores:[];c.verif={...VERIF0(),...(c.verif||{})};c.tipos=c.tipos||['particular'];c.color=okColor(c.color);return c}
+
+async function saveEmp(e){
+ const clean=clone(e);store.emps[e.id]=clean;rebuild();
+ if(MODE!=='admin')return;const {data,error}=await sb.from('empresas').upsert({id:e.id,data:clean,updated_at:new Date().toISOString()}).select('id,token');
+ if(error)return nubeErr(error);if(data&&data[0])tokens[data[0].id]=data[0].token;
+}
+async function saveComps(list){
+ list.forEach(c=>store.comp[c.id]=c);rebuild();
+ if(MODE!=='admin')return;for(let i=0;i<list.length;i+=200){const {error}=await sb.from('comparendos').upsert(list.slice(i,i+200).map(c=>({id:c.id,emp:c.emp,data:strip(c),updated_at:new Date().toISOString()})));if(error)return nubeErr(error)}
+}
+async function saveIns(r){
+ store.ins[r.id]=strip(r);rebuild();
+ if(MODE!=='admin')return;const {error}=await sb.from('inspecciones').upsert({id:r.id,emp:r.emp,data:payloadIns(r)});if(error)nubeErr(error);
+}
+function setSync(live,txt){const s=$('#sync');s.className='sync'+(live?' live':'');s.querySelector('span').textContent=txt}
+
+async function connect(){
+ setSync(false,'Guardado en este navegador');
+ let d=null;try{d=await window.claude?.use?.('db')}catch(x){}
+ if(!d)return;
+ db=d;setSync(false,'Conectando a la nube…');
+ const tm=setTimeout(()=>setSync(false,'Sin conexión: los datos pueden estar desactualizados'),10000);
+ const sub=(col,key)=>db.collection(col).onSnapshot(s=>{
+   const m={};s.docs.forEach(x=>{if(x.exists)m[x.id]={...x.data()}});store[key]=m;
+   if(!s.metadata.fromCache){clearTimeout(tm);setSync(true,'En vivo · guardado en la nube')}
+   rebuild();
+ },err=>{clearTimeout(tm);setSync(false,'Sin conexión con la nube')});
+ sub('empresas','emps');sub('inspecciones','ins');sub('comparendos','comp');
+}
+
+/* ---------- consultas ---------- */
+const E=()=>S.emps[S.emp];
+const condKey=r=>r.ced||r.cond;
+const fmtCed=c=>{const d=String(c||'').replace(/\D/g,'');return d?d.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):''};
+const titleCase=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
+function condList(id,desde){const m={};insOf(id).forEach(r=>{if(desde&&r.dia<desde)return;const k=condKey(r);if(!m[k])m[k]={k,nombre:r.cond,ced:r.ced||'',n:0,last:r,veh:new Set()};m[k].n++;m[k].veh.add(r.placa)});return Object.values(m).sort((a,b)=>a.nombre.localeCompare(b.nombre))}
+const insOf=id=>S.ins.filter(r=>r.emp===id);
+function filtered(id){
+ const f=S.f;return insOf(id).filter(r=>r.dia>=f.desde&&r.dia<=f.hasta&&(!f.veh||r.veh===f.veh)&&(!f.cond||condKey(r)===f.cond)&&(!f.res||r._est===f.res));
+}
+function cumplimiento(e,list,desde,hasta){
+ const fin=hasta>TODAY?TODAY:hasta;const days=Math.max(0,diff(desde,fin)+1);
+ const vs=e.vehiculos.filter(v=>v.activo!==false&&(!S.f.veh||v.id===S.f.veh||desde!==S.f.desde));
+ const tot=vs.length*days;const seen=new Set(list.map(r=>r.veh+'|'+r.dia));
+ return {pct:pct(seen.size,tot),hechas:seen.size,tot};
+}
+const VDOCS=[['soat','SOAT','RUNT'],['rtm','Revisión técnico-mecánica','RUNT'],['polRC','Pólizas RC contractual y extracontractual','Manual'],['top','Tarjeta de operación','Manual']];
+const FREQ={semanal:['Cada semana',7],quincenal:['Cada 15 días',15],mensual:['Cada mes',30]};
+const RUNT_URL='https://www.runt.gov.co/',SIMIT_URL='https://www.fcm.org.co/simit/';
+const money=n=>'$ '+Number(n||0).toLocaleString('es-CO');
+function docSt(f,e){if(!f)return{c:'b-n',t:'Sin dato',k:null};const k=diff(TODAY,f),lim=(e||E()).alertas.diasDoc||30;return k<0?{c:'b-bad',t:'Vencido',k}:k<=lim?{c:'b-w',t:`Vence en ${k} días`,k}:{c:'b-ok',t:'Vigente',k}}
+const docCell=(f,e)=>{const d=docSt(f,e);return `<span class="b ${d.c}">${d.t}</span>${f?`<br><span class="small mut">${fmtD(f)}</span>`:''}`};
+const mulCell=m=>m&&m.n?`<span class="b b-bad">${m.n} pendiente${m.n>1?'s':''}</span><br><span class="small mut">${money(m.valor)}</span>`:'<span class="b b-ok">Al día</span>';
+function docSummary(e){let venc=0,prox=0,mul=0;e.vehiculos.filter(v=>v.activo!==false).forEach(v=>{VDOCS.forEach(([k])=>{const d=docSt(v.docs?.[k],e);if(d.k!=null){if(d.k<0)venc++;else if(d.c==='b-w')prox++}});if(v.multas?.n)mul++});e.conductores.filter(c=>c.activo!==false).forEach(c=>{const d=docSt(c.lic,e);if(d.k!=null){if(d.k<0)venc++;else if(d.c==='b-w')prox++}if(c.multas?.n)mul++});return{venc,prox,mul}}
+const fdays=e=>(FREQ[e.verif?.freq]||FREQ.semanal)[1];
+const isDue=(x,e)=>!x.verif||diff(x.verif,TODAY)>=fdays(e);
+function pendientes(e){return{veh:e.vehiculos.filter(v=>v.activo!==false&&isDue(v,e)),cond:e.conductores.filter(c=>c.activo!==false&&isDue(c,e))}}
+const lastVerif=e=>[...e.vehiculos,...e.conductores].map(x=>x.verif||'').sort().pop()||'';
+function alertsFor(e){
+ const out=[],a=e.alertas,today=insOf(e.id).filter(r=>r.dia===TODAY);
+ insOf(e.id).filter(r=>r.dia>=addDays(TODAY,-13)&&(r._crit.length||(a.cualquier&&r._nc.length))).forEach(r=>{
+  out.push({sev:r._crit.length?3:1,tipo:r._crit.length?'Ítem crítico no conforme':'Novedad en inspección',t:`${r.placa} · ${r._crit.length?r._crit.length+' ítem(s) crítico(s)':r._nc.length+' novedad(es)'}`,d:(r._crit.length?r._crit:r._nc).map(i=>i.t).join(' · '),when:`${fmtS(r.dia)} ${r.hora} · ${r.cond}`,dia:r.dia,ins:r.id});
+ });
+ if(a.docs){
+  e.vehiculos.filter(v=>v.activo!==false).forEach(v=>VDOCS.forEach(([k,n])=>{const f=v.docs?.[k];if(!f)return;const d=docSt(f,e);if(d.c!=='b-ok')out.push({sev:d.k<0?3:2,tipo:'Documento del vehículo',t:`${v.placa} · ${n} ${d.k<0?'vencido':'vence en '+d.k+' días'}`,d:`Fecha: ${fmtD(f)}`,when:'',dia:TODAY})}));
+  e.conductores.filter(c=>c.activo!==false).forEach(c=>{if(!c.lic)return;const d=docSt(c.lic,e);if(d.c!=='b-ok')out.push({sev:d.k<0?3:2,tipo:'Licencia del conductor',t:`${c.nombre} · licencia ${d.k<0?'vencida':'vence en '+d.k+' días'}`,d:`Categoría ${c.cat||'-'} · Fecha: ${fmtD(c.lic)}`,when:'',dia:TODAY})});
+ }
+ if(a.multas){
+  e.vehiculos.filter(v=>v.activo!==false&&v.multas?.n).forEach(v=>out.push({sev:2,tipo:'Comparendos del vehículo',t:`${v.placa} · ${v.multas.n} comparendo(s) pendiente(s)`,d:`Valor: ${money(v.multas.valor)}`,when:'',dia:TODAY}));
+  e.conductores.filter(c=>c.activo!==false&&c.multas?.n).forEach(c=>out.push({sev:2,tipo:'Comparendos del conductor',t:`${c.nombre} · ${c.multas.n} comparendo(s) pendiente(s)`,d:`Valor: ${money(c.multas.valor)}`,when:'',dia:TODAY}));
+ }
+ {const pd=pendientes(e),n=pd.veh.length+pd.cond.length;if(n)out.push({sev:1,tipo:'Recordatorio de revisión RUNT y SIMIT',t:`${n} pendiente(s) de revisar: ${pd.veh.length} vehículo(s) y ${pd.cond.length} conductor(es)`,d:'Revisa en la sección Vehículos o Conductores y registra el resultado.',when:'',dia:TODAY})}
+ if(a.sinInsp){const done=new Set(today.map(r=>r.veh));e.vehiculos.filter(v=>v.activo!==false&&!done.has(v.id)).forEach(v=>out.push({sev:2,tipo:'Sin inspección hoy',t:`${v.placa} no registra inspección preoperacional hoy`,d:`Límite configurado: ${a.hora}`,when:'',dia:TODAY}))}
+ return out.sort((x,y)=>y.sev-x.sev||y.dia.localeCompare(x.dia));
+}
+const activeAlerts=e=>alertsFor(e).filter(x=>x.sev>=2&&x.dia>=addDays(TODAY,-2));
+
+/* ---------- piezas de interfaz ---------- */
+function logo(e,cls=''){const c=okColor(e.color);return `<span class="lg ${cls}" style="--c:${c};--ci:${inkOn(c)}">${okLogo(e.logo)?`<img alt="" src="${e.logo}">`:esc(ini(e.nombre))}</span>`}
+const badge=s=>`<span class="b ${s==='Favorable'?'b-ok':s==='Con novedad'?'b-w':'b-bad'}">${esc(s)}</span>`;
+const sevC=s=>s>=3?'var(--bad)':s===2?'var(--warn)':'var(--dusk)';
+
+function renderSide(){
+ const v=route().v;
+ $('#side').innerHTML=`<div class="lab">Vista general</div>
+ <button class="ent ${v==='panorama'?'on':''}" data-go="panorama"><span class="lg" style="--c:#0b5d63;--ci:#fff">▦</span><span class="nm">Panorama de empresas</span></button>
+ <div class="lab">Empresas</div>
+ ${S.order.map(id=>{const e=S.emps[id],n=activeAlerts(e).length;return `<button class="ent ${v!=='panorama'&&S.emp===id?'on':''}" data-emp="${esc(id)}">${logo(e)}<span class="nm">${esc(e.nombre)}</span>${n?`<span class="dot" title="Alertas activas">${n}</span>`:''}</button>`}).join('')}
+ <button class="ent" data-act="newEmp"><span class="lg" style="--c:#eef1f7;--ci:#5d6474">+</span><span class="nm mut">Nueva empresa</span></button>`;
+}
+
+function route(){if(MODE==='drv')return{v:'conductor',emp:S.emp};const h=location.hash.slice(1)||'panorama';const m=h.match(/^conductor-(.+)$/);if(m)return{v:'conductor',emp:m[1]};return{v:['panorama','tablero','inspecciones','vehiculos','conductores','comparendos','informes','alertas','perfil','papel'].includes(h)?h:h==='flota'?'vehiculos':'panorama'}}
+function go(h){if(location.hash.slice(1)===h)render();else location.hash=h}
+
+function render(){
+ if(MODE==='login'||MODE==='carga')return;
+ if(!S.order.length){if(MODE==='admin'){renderSide();$('#main').innerHTML=vVacio()}return}
+ const r=route();
+ const drv=r.v==='conductor';
+ $('#side').style.display=drv?'none':'';$('#shell').style.gridTemplateColumns=drv?'minmax(0,1fr)':'';
+ if(drv&&S.emps[r.emp])S.emp=r.emp;
+ try{localStorage.setItem(LS+'.emp',S.emp)}catch(x){}
+ const e=E();document.documentElement.style.setProperty('--brand',okColor(e.color));document.documentElement.style.setProperty('--brandInk',inkOn(e.color));
+ renderSide();
+ const m=$('#main');
+ if(r.v==='panorama')m.innerHTML=vPanorama();
+ else if(drv||r.v==='papel'){if(!S.draft||S.draft.emp!==e.id||S.draft.origen!==(drv?'app':'papel'))S.draft=newDraft(drv?'app':'papel');m.innerHTML=(drv?'':band('papel'))+vForm();initSig()}
+ else m.innerHTML=band(r.v)+(r.v==='alertas'?vAlertasReal():{tablero:vTablero,inspecciones:vInspecciones,vehiculos:vVehiculos,conductores:vConductores,comparendos:vComparendos,informes:vInformes,perfil:vPerfil}[r.v]());
+ if(r.v==='alertas')postAlertas();
+}
+
+function band(v){
+ const e=E();
+ const T=[['tablero','Tablero'],['inspecciones','Inspecciones'],['vehiculos','Vehículos'],['conductores','Conductores'],['comparendos','Comparendos'],['informes','Informes'],['alertas','Alertas'],['perfil','Perfil y marca']];
+ return `<div class="band"><div class="who">${logo(e,'big')}<div class="info"><h2 style="font-size:28px">${esc(e.nombre)}</h2><div class="mut small">NIT ${esc(e.nit)} · ${esc(e.ciudad)} · ${({digital:'Inspección digital',papel:'Formato en papel',mixto:'Digital y papel'})[e.modo]||''}</div></div>
+ <div class="row"><button class="btn ghost" data-go="papel">Registrar formato en papel</button><button class="btn pri" data-act="enlace">Enlace y QR del conductor</button></div></div>
+ <nav class="tabs">${T.map(([k,n])=>`<a href="#${k}" class="${v===k?'on':''}">${n}</a>`).join('')}</nav></div>`;
+}
+
+function filterBar(withRes){
+ const e=E(),f=S.f;
+ const P=[['hoy','Hoy'],['7','7 días'],['30','30 días'],['mes','Este mes'],['mesant','Mes anterior'],['60','60 días']];
+ return `<div class="filters"><div style="flex:1 1 100%" class="chips">${P.map(([k,n])=>`<button class="chip ${S.preset===k?'on':''}" data-preset="${k}">${n}</button>`).join('')}</div>
+ <label>Desde<input type="date" id="fDesde" value="${f.desde}"></label>
+ <label>Hasta<input type="date" id="fHasta" value="${f.hasta}"></label>
+ <label>Vehículo<select id="fVeh"><option value="">Todos</option>${e.vehiculos.map(v=>`<option value="${esc(v.id)}" ${f.veh===v.id?'selected':''}>${esc(v.placa)} · ${esc(TIPOS[v.tipo]||'')}</option>`).join('')}</select></label>
+ <label>Conductor<select id="fCond"><option value="">Todos</option>${condList(e.id).map(c=>`<option value="${esc(c.k)}" ${f.cond===c.k?'selected':''}>${esc(c.nombre)}${c.ced?' · CC '+fmtCed(c.ced):''}</option>`).join('')}</select></label>
+ ${withRes?`<label>Resultado<select id="fRes"><option value="">Todos</option>${['Favorable','Con novedad','Desfavorable'].map(x=>`<option ${f.res===x?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
+ </div>`;
+}
+
+/* ---------- panorama ---------- */
+function stats(e,desde,hasta){
+ const list=insOf(e.id).filter(r=>r.dia>=desde&&r.dia<=hasta);
+ const fav=list.filter(r=>r._est==='Favorable').length,des=list.filter(r=>r._est==='Desfavorable').length;
+ const cu=(()=>{const fin=hasta>TODAY?TODAY:hasta,days=diff(desde,fin)+1,vs=e.vehiculos.filter(v=>v.activo!==false).length,seen=new Set(list.map(r=>r.veh+'|'+r.dia));return pct(seen.size,vs*days)})();
+ return {n:list.length,fav,des,favP:pct(fav,list.length),cu,list};
+}
+function vPanorama(){
+ const d30=addDays(TODAY,-29);
+ const rows=S.order.map(id=>{const e=S.emps[id],s=stats(e,d30,TODAY),hoy=insOf(id).filter(r=>r.dia===TODAY),act=e.vehiculos.filter(v=>v.activo!==false).length;return {e,s,hoyN:new Set(hoy.map(r=>r.veh)).size,act,al:activeAlerts(e).length}});
+ const T={n:0,des:0,hoy:0,act:0,al:0};rows.forEach(r=>{T.n+=r.s.n;T.des+=r.s.des;T.hoy+=r.hoyN;T.act+=r.act;T.al+=r.al});
+ const sp=e=>{const days=[...Array(21)].map((_,i)=>addDays(TODAY,i-20));const L=insOf(e.id);const by={};L.forEach(r=>{if(r.dia>=days[0]){by[r.dia]=by[r.dia]||[0,0];by[r.dia][0]++;if(r._est==='Desfavorable')by[r.dia][1]++}});const mx=Math.max(1,...days.map(d=>by[d]?.[0]||0));return days.map(d=>{const b=by[d]||[0,0];return `<i class="${b[1]?'x':''}" style="height:${Math.max(4,b[0]*100/mx)}%" title="${fmtS(d)}: ${b[0]} inspecciones, ${b[1]} desfavorables"></i>`}).join('')};
+ return `<div class="hero"><div><p class="mut" style="margin:0 0 8px">Hoy, ${fmtD(TODAY)}</p><h1>${T.hoy} de ${T.act} vehículos ya pasaron su inspección preoperacional</h1></div>
+ <div class="kpis"><div class="kpi"><b>${S.order.length}</b><span>empresas activas</span></div><div class="kpi"><b>${T.n.toLocaleString('es-CO')}</b><span>inspecciones en 30 días</span></div><div class="kpi alert"><b>${T.des}</b><span>desfavorables en 30 días</span></div><div class="kpi ${T.al?'alert':'good'}"><b>${T.al}</b><span>alertas activas</span></div></div></div>
+ <div class="grid g2">${rows.map(({e,s,hoyN,act,al})=>{const c=okColor(e.color);return `<button class="ecard" data-emp="${esc(e.id)}" style="--c:${c};--ci:${inkOn(c)}"><div class="hd">${logo(e)}<div><h3 style="font-size:18px">${esc(e.nombre)}</h3><div class="small" style="opacity:.85">${esc(e.ciudad)} · ${act} vehículos · ${e.tipos.map(t=>TIPOS[t]).join(', ')}</div></div></div>
+  <div class="bd"><div><b>${hoyN}/${act}</b><span>inspeccionados hoy</span></div><div><b>${s.cu}%</b><span>cumplimiento 30 días</span></div><div><b style="color:${al?'var(--bad)':'var(--ok)'}">${al}</b><span>alertas activas</span></div></div>
+  <div class="small mut" style="padding:0 18px 6px">Inspecciones diarias, últimas 3 semanas (rojo: hubo desfavorables)</div><div class="spark">${sp(e)}</div></button>`}).join('')}</div>
+ <div class="grid g2 sec"><div class="card"><h2>Cumplimiento, últimos 30 días</h2><p class="mut small">Porcentaje de días en que cada vehículo activo tuvo su inspección.</p><div class="hb">${rows.map(r=>`<span>${esc(r.e.nombre)}</span><em>${r.s.cu}%</em><div class="bar"><i style="width:${r.s.cu}%;background:${okColor(r.e.color)}"></i></div>`).join('')}</div></div>
+ <div class="card"><h2>Inspecciones favorables, últimos 30 días</h2><p class="mut small">Sin ningún ítem no conforme.</p><div class="hb">${rows.map(r=>`<span>${esc(r.e.nombre)}</span><em>${r.s.favP}%</em><div class="bar"><i style="width:${r.s.favP}%;background:${okColor(r.e.color)}"></i></div>`).join('')}</div></div></div>
+ <div class="sec card"><h2>Documentos y comparendos</h2><p class="mut small">Según la última revisión registrada en RUNT y SIMIT.</p><div class="scroll"><table class="stack"><thead><tr><th>Empresa</th><th>Documentos vencidos</th><th>Por vencer</th><th>Con comparendos</th><th>Pendientes de revisar</th></tr></thead><tbody>
+ ${rows.map(({e})=>{const d=docSummary(e);return `<tr><td><b>${esc(e.nombre)}</b></td><td>${d.venc?`<span class="b b-bad">${d.venc}</span>`:'<span class="b b-ok">0</span>'}</td><td>${d.prox?`<span class="b b-w">${d.prox}</span>`:'0'}</td><td>${d.mul?`<span class="b b-bad">${d.mul}</span>`:'0'}</td><td>${(()=>{const p=pendientes(e),n=p.veh.length+p.cond.length;return n?`<span class="b b-w">${n}</span>`:'<span class="b b-ok">0</span>'})()} <span class="small mut">${(FREQ[e.verif.freq]||FREQ.semanal)[0].toLowerCase()}</span></td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="sec card row"><div class="sp"><h3>Informe de todas las empresas</h3><p class="mut small" style="margin:4px 0 0">Últimos 30 días: un PDF con el resumen y el análisis automático de cada empresa, o un Excel con una hoja por empresa. Cada empresa sigue separada.</p></div><button class="btn" data-act="allPdf">Informe PDF con análisis</button><button class="btn" data-act="xlsAll">Excel consolidado</button></div>
+ `;
+}
+
+/* ---------- tablero de empresa ---------- */
+function bucketer(desde,hasta){const n=diff(desde,hasta)+1;if(n<=45)return{key:d=>d,lab:d=>fmtS(d),keys:[...Array(n)].map((_,i)=>addDays(desde,i))};const wk=d=>{const x=parseD(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return dkey(x)};const ks=[];for(let d=wk(desde);d<=hasta;d=addDays(d,7))ks.push(d);return{key:wk,lab:d=>'Sem '+fmtS(d),keys:ks}}
+function vTablero(){
+ const e=E(),f=S.f,list=filtered(e.id),cu=cumplimiento(e,list,f.desde,f.hasta);
+ const fav=list.filter(r=>r._est==='Favorable').length,nov=list.filter(r=>r._est==='Con novedad').length,des=list.filter(r=>r._est==='Desfavorable').length;
+ const hoy=new Set(insOf(e.id).filter(r=>r.dia===TODAY).map(r=>r.veh)).size,act=e.vehiculos.filter(v=>v.activo!==false).length;
+ const B=bucketer(f.desde,f.hasta),by={};list.forEach(r=>{const k=B.key(r.dia);by[k]=by[k]||[0,0,0];by[k][r._est==='Favorable'?0:r._est==='Con novedad'?1:2]++});
+ const mx=Math.max(1,...B.keys.map(k=>(by[k]||[0,0,0]).reduce((a,b)=>a+b,0)));
+ const every=Math.ceil(B.keys.length/10);
+ const fails={};list.forEach(r=>r._nc.forEach(i=>{fails[i.t]=fails[i.t]||{n:0,crit:i.crit};fails[i.t].n++}));
+ const top=Object.entries(fails).sort((a,b)=>b[1].n-a[1].n).slice(0,8),fm=top[0]?.[1].n||1;
+ const vs=e.vehiculos.map(v=>{const L=list.filter(r=>r.veh===v.id);const last=insOf(e.id).find(r=>r.veh===v.id);return{v,n:L.length,fav:pct(L.filter(r=>r._est==='Favorable').length,L.length),nc:L.reduce((a,r)=>a+r._nc.length,0),last}});
+ const cs={};list.forEach(r=>{const k=condKey(r);cs[k]=cs[k]||{nom:r.cond,ced:r.ced,n:0,nc:0,des:0};cs[k].n++;cs[k].nc+=r._nc.length;if(r._est==='Desfavorable')cs[k].des++});
+ return filterBar(false)+`
+ <div class="kpis"><div class="kpi"><b>${list.length}</b><span>inspecciones en el periodo</span></div><div class="kpi ${cu.pct>=90?'good':''}"><b>${cu.pct}%</b><span>cumplimiento (${cu.hechas} de ${cu.tot} vehículo-día)</span></div><div class="kpi good"><b>${pct(fav,list.length)}%</b><span>favorables</span></div><div class="kpi alert"><b>${des}</b><span>desfavorables por ítem crítico</span></div><div class="kpi"><b>${hoy}/${act}</b><span>vehículos inspeccionados hoy</span></div></div>
+ <div class="grid g2 sec" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))">
+  <div class="card"><h2>Resultado de las inspecciones por ${B.keys.length>45||diff(f.desde,f.hasta)>44?'semana':'día'}</h2>
+   <div class="chart">${B.keys.map(k=>{const b=by[k]||[0,0,0];return `<div class="c" title="${esc(B.lab(k))}: ${b[0]} favorables, ${b[1]} con novedad, ${b[2]} desfavorables"><i style="height:${b[0]*100/mx}%;background:var(--fav)"></i><i style="height:${b[1]*100/mx}%;background:var(--warn)"></i><i style="height:${b[2]*100/mx}%;background:var(--bad)"></i></div>`}).join('')}</div>
+   <div class="xl">${B.keys.map((k,i)=>`<span>${i%every===0?esc(B.lab(k)):''}</span>`).join('')}</div>
+   <div class="leg"><span><i style="background:var(--fav)"></i>Favorable ${fav}</span><span><i style="background:var(--warn)"></i>Con novedad ${nov}</span><span><i style="background:var(--bad)"></i>Desfavorable ${des}</span></div></div>
+  <div class="card"><h2>Fallas más frecuentes</h2>${top.length?`<div class="hb" style="margin-top:14px">${top.map(([t,o])=>`<span>${esc(t)}${o.crit?'<span class="crit">Crítico</span>':''}</span><em>${o.n}</em><div class="bar"><i style="width:${o.n*100/fm}%"></i></div>`).join('')}</div>`:'<p class="empty">Sin novedades en el periodo.</p>'}</div>
+ </div>
+ <div class="sec card"><h2>Estado de la flota</h2><div class="scroll"><table class="stack"><thead><tr><th>Vehículo</th><th>Tipo</th><th>Última inspección</th><th>Inspecciones</th><th>% favorables</th><th>Novedades</th></tr></thead><tbody>
+ ${vs.map(x=>`<tr><td><span class="pl">${esc(x.v.placa)}</span> <span class="small mut">${esc(x.v.desc)}</span></td><td>${esc(TIPOS[x.v.tipo])}</td><td>${x.last?`${fmtS(x.last.dia)} ${esc(x.last.hora)} ${badge(x.last._est)}`:'<span class="mut">Nunca</span>'}</td><td>${x.n}</td><td>${x.n?x.fav+'%':'-'}</td><td>${x.nc}</td></tr>`).join('')}
+ </tbody></table></div></div>
+ <div class="sec card"><h2>Conductores en el periodo</h2><div class="scroll"><table class="stack"><thead><tr><th>Conductor</th><th>Documento</th><th>Inspecciones</th><th>Novedades reportadas</th><th>Desfavorables</th></tr></thead><tbody>
+ ${Object.entries(cs).sort((a,b)=>b[1].n-a[1].n).map(([n,o])=>`<tr><td>${esc(o.nom)}</td><td>${esc(fmtCed(o.ced))}</td><td>${o.n}</td><td>${o.nc}</td><td>${o.des?`<span class="b b-bad">${o.des}</span>`:'0'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Sin inspecciones en el periodo.</td></tr>'}
+ </tbody></table></div></div>
+ <div class="sec row"><button class="btn" data-act="pdfCons">Informe PDF del periodo</button><button class="btn" data-act="xls">Excel del periodo</button></div>`;
+}
+
+/* ---------- inspecciones ---------- */
+function vInspecciones(){
+ const e=E(),list=filtered(e.id),rows=list.slice(0,S.lim);
+ S.sel.forEach(id=>{if(!list.some(r=>r.id===id))S.sel.delete(id)});
+ return filterBar(true)+`
+ <div class="row" style="margin-bottom:12px"><div class="sp"><h2>${list.length} inspecciones</h2><span class="mut small">${fmtD(S.f.desde)} a ${fmtD(S.f.hasta)}</span></div>
+ <button class="btn" data-act="xls">Excel</button><button class="btn" data-act="pdfCons">PDF consolidado</button><button class="btn pri" data-act="pdfSel" ${S.sel.size?'':'disabled'}>PDF de seleccionadas (${S.sel.size})</button></div>
+ <div class="card" style="padding:8px 12px"><div class="scroll"><table class="stack" id="tblIns"><thead><tr><th><input type="checkbox" id="selAll" aria-label="Seleccionar todas las visibles"></th><th>Fecha</th><th>Vehículo</th><th>Conductor</th><th>Origen</th><th>Km</th><th>Novedades</th><th>Resultado</th><th></th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td><input type="checkbox" data-sel="${esc(r.id)}" ${S.sel.has(r.id)?'checked':''} aria-label="Seleccionar"></td><td>${fmtS(r.dia)} <span class="mut">${esc(r.hora)}</span></td><td><span class="pl">${esc(r.placa)}</span></td><td>${esc(r.cond)}${r.ced?`<br><span class="small mut">CC ${esc(fmtCed(r.ced))}</span>`:''}</td><td><span class="b b-n">${r.origen==='papel'?'Papel':'App'}</span></td><td>${Number(r.km||0).toLocaleString('es-CO')}</td><td>${r._nc.length?esc(r._nc.map(i=>i.t).join(', ')):'<span class="mut">Ninguna</span>'}</td><td>${badge(r._est)}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-ver="${esc(r.id)}">Ver</button><button class="btn sm" data-pdf="${esc(r.id)}">PDF</button></div></td></tr>`).join('')||'<tr><td colspan="9" class="empty">No hay inspecciones con estos filtros.</td></tr>'}
+ </tbody></table></div>${list.length>rows.length?`<div class="row" style="justify-content:center;padding:12px"><button class="btn" data-act="more">Ver 50 más (${list.length-rows.length} restantes)</button></div>`:''}</div>`;
+}
+function verIns(id){
+ const r=S.ins.find(x=>x.id===id);if(!r)return;const e=S.emps[r.emp];
+ const secs=(CHECK[r.tipo]||CHECK.particular);
+ openDlg(`<div class="row"><div class="sp"><h2>Inspección ${esc(r.placa)}</h2><div class="mut small">${fmtD(r.dia)} ${esc(r.hora)} · ${esc(r.cond)}${r.ced?' (CC '+esc(fmtCed(r.ced))+')':''} · ${Number(r.km||0).toLocaleString('es-CO')} km · ${r.origen==='papel'?'Formato en papel'+(r.registra?' registrado por '+esc(r.registra):''):'Diligenciada en la app'}</div></div>${badge(r._est)}</div>
+ ${secs.map(s=>`<div><h3 style="margin:8px 0 4px">${esc(s.sec)}</h3>${s.items.map(i=>{const v=r.res?.[i.id]||'-';return `<div class="row small" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="sp">${esc(i.t)}${i.crit?'<span class="crit">Crítico</span>':''}${r.notes?.[i.id]?`<br><span class="mut">${esc(r.notes[i.id])}</span>`:''}</span><span class="b ${v==='C'?'b-ok':v==='NC'?'b-bad':'b-n'}">${labOf(i,v)}</span></div>`}).join('')}</div>`).join('')}
+ ${r.obs?`<p><b>Observaciones:</b> ${esc(r.obs)}</p>`:''}
+ ${r.fotos&&r.fotos.length?`<div><div class="mut small">Fotos (${r.fotos.length})</div><div class="thumbs" id="insFotos"><span class="mut small">Cargando fotos…</span></div></div>`:''}
+ ${okLogo(r.firma)?`<div><div class="mut small">Firma del conductor</div><img src="${r.firma}" alt="Firma" style="max-width:260px;background:#fff;border-radius:10px"></div>`:''}
+ <div class="row"><span class="sp"></span><button type="button" class="btn" data-pdf="${esc(r.id)}">Descargar PDF</button><button class="btn pri" value="close">Cerrar</button></div>`);
+ if(r.fotos&&r.fotos.length&&sb)sb.storage.from('fotos').createSignedUrls(r.fotos,3600).then(({data})=>{const b=$('#insFotos');if(b)b.innerHTML=(data||[]).filter(x=>x.signedUrl).map(x=>`<a href="${esc(x.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(x.signedUrl)}" alt="Foto de la inspección"></a>`).join('')||'<span class="mut small">No se pudieron cargar.</span>'})
+}
+
+/* ---------- vehículos y conductores ---------- */
+function verifCard(e,kind){
+ const pd=pendientes(e),list=kind==='veh'?pd.veh:pd.cond,tot=kind==='veh'?e.vehiculos.filter(v=>v.activo!==false).length:e.conductores.filter(c=>c.activo!==false).length;
+ const key=x=>kind==='veh'?x.placa:x.ced;
+ return `<div class="card"><div class="row"><div class="sp"><h2>Revisión en RUNT y SIMIT</h2><p class="mut small" style="margin:6px 0 0">La app te recuerda qué ${kind==='veh'?'vehículos':'conductores'} toca revisar. Copia ${kind==='veh'?'la placa':'el documento'}, consulta en las páginas oficiales y registra lo que encontraste.</p></div>
+ <label style="min-width:180px">Revisar<select id="vfFreq">${Object.entries(FREQ).map(([k,[n]])=>`<option value="${k}" ${e.verif.freq===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
+ <div class="row" style="margin-top:12px"><span class="b ${list.length?'b-w':'b-ok'}">${tot-list.length} de ${tot} al día en este ciclo</span><span class="sp"></span><a class="btn sm" href="${RUNT_URL}" target="_blank" rel="noopener">Abrir RUNT</a><a class="btn sm" href="${SIMIT_URL}" target="_blank" rel="noopener">Abrir SIMIT</a></div>
+ <div class="prog"><i style="width:${pct(tot-list.length,tot)}%;background:var(--ok)"></i></div>
+ ${list.length?list.map(x=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--line)"><span class="sp">${kind==='veh'?`<span class="pl">${esc(x.placa)}</span> <span class="small mut">${esc(TIPOS[x.tipo])}</span>`:`<b>${esc(x.nombre)}</b> <span class="small mut">CC ${esc(fmtCed(x.ced))}</span>`}<br><span class="small mut">${x.verif?'Última revisión '+fmtD(x.verif):'Nunca revisado'}</span></span>
+  <button class="btn sm ghost" data-copy="${esc(key(x))}">Copiar ${kind==='veh'?'placa':'documento'}</button><button class="btn sm pri" data-${kind==='veh'?'revveh':'revcond'}="${esc(x.id)}">Registrar revisión</button></div>`).join(''):'<p class="mut small" style="margin:8px 0 0">Todo revisado en este ciclo. Te avisamos cuando toque la próxima revisión.</p>'}</div>`;
+}
+function docKpis(items){return `<div class="kpis" style="margin-bottom:16px">${items.map(([n,l,c])=>`<div class="kpi ${c||''}"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`}
+function vVehiculos(){
+ const e=E(),act=e.vehiculos.filter(v=>v.activo!==false);
+ let venc=0,prox=0;act.forEach(v=>VDOCS.forEach(([k])=>{const d=docSt(v.docs?.[k],e);if(d.k!=null){if(d.k<0)venc++;else if(d.c==='b-w')prox++}}));
+ const mul=act.filter(v=>v.multas?.n).length;
+ return docKpis([[act.length,'vehículos activos'],[venc,'documentos vencidos',venc?'alert':'good'],[prox,`documentos vencen en ${e.alertas.diasDoc} días`],[mul,'vehículos con comparendos',mul?'alert':'good']])+
+ verifCard(e,'veh')+`
+ <div class="row sec"><h2 class="sp">Documentación de vehículos</h2><button class="btn" data-act="docsXls">Excel</button><button class="btn pri" data-act="addVeh">Agregar vehículo</button></div>
+ <div class="card" style="margin-top:12px;padding:8px 12px"><div class="scroll"><table class="stack"><thead><tr><th>Vehículo</th><th>SOAT</th><th>Técnico-mecánica</th><th>Pólizas RC</th><th>Tarjeta de operación</th><th>Comparendos</th><th>Revisado</th><th></th></tr></thead><tbody>
+ ${e.vehiculos.map(v=>`<tr style="${v.activo===false?'opacity:.55':''}"><td><span class="pl">${esc(v.placa)}</span><br><span class="small mut">${esc(TIPOS[v.tipo])} · ${esc(v.desc)}${v.activo===false?' · inactivo':''}</span></td>${VDOCS.map(([k])=>`<td>${docCell(v.docs?.[k],e)}</td>`).join('')}<td>${mulCell(v.multas)}</td><td class="small mut">${v.verif?fmtS(v.verif):'-'}</td><td><button class="btn sm" data-editveh="${esc(v.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Aún no hay vehículos. Agrega el primero.</td></tr>'}
+ </tbody></table></div></div>
+ <div class="sec card"><h3>Listas de chequeo por tipo de vehículo</h3><p class="mut small">Cada tipo tiene su propia lista. Los ítems marcados como críticos dejan la inspección como desfavorable y disparan la alerta.</p>
+ <div class="chips" style="margin-top:10px">${Object.entries(TIPOS).map(([k,n])=>`<span class="chip">${n}: ${itemsOf(k).length} ítems, ${itemsOf(k).filter(i=>i.crit).length} críticos</span>`).join('')}</div></div>`;
+}
+function vConductores(){
+ const e=E(),act=e.conductores.filter(c=>c.activo!==false),d30=addDays(TODAY,-29);
+ const seen=condList(e.id,d30),reg=new Set(e.conductores.map(c=>c.ced));
+ const sin=seen.filter(c=>c.ced&&!reg.has(c.ced));
+ const venc=act.filter(c=>docSt(c.lic,e).k<0).length,prox=act.filter(c=>docSt(c.lic,e).c==='b-w').length,mul=act.filter(c=>c.multas?.n).length;
+ const ins=c=>seen.find(x=>x.ced===c.ced);
+ return docKpis([[act.length,'conductores con ficha'],[venc,'licencias vencidas',venc?'alert':'good'],[prox,`licencias vencen en ${e.alertas.diasDoc} días`],[mul,'conductores con comparendos',mul?'alert':'good']])+
+ (sin.length?`<div class="card" style="margin-bottom:16px;border-color:var(--warn)"><h2>Conductores nuevos detectados en inspecciones (${sin.length})</h2><p class="mut small" style="margin:6px 0 10px">Escribieron su nombre y documento en una inspección pero aún no tienen ficha. Crea la ficha para hacerles seguimiento de licencia y comparendos.</p>
+ ${sin.map(c=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="sp"><b>${esc(c.nombre)}</b> <span class="mut small">CC ${esc(fmtCed(c.ced))} · ${c.n} inspección(es) · última ${fmtS(c.last.dia)}</span></span><button class="btn sm pri" data-newcond="${esc(c.ced)}">Crear ficha</button></div>`).join('')}</div>`:'')+
+ verifCard(e,'cond')+`
+ <div class="row sec"><h2 class="sp">Seguimiento de conductores</h2><button class="btn" data-act="docsXls">Excel</button><button class="btn pri" data-act="addCond">Agregar conductor</button></div>
+ <div class="card" style="margin-top:12px;padding:8px 12px"><div class="scroll"><table class="stack"><thead><tr><th>Conductor</th><th>Categoría</th><th>Licencia</th><th>Comparendos</th><th>Inspecciones 30 días</th><th>Revisado</th><th></th></tr></thead><tbody>
+ ${e.conductores.map(c=>{const x=ins(c);return `<tr style="${c.activo===false?'opacity:.55':''}"><td><b>${esc(c.nombre)}</b><br><span class="small mut">CC ${esc(fmtCed(c.ced))}${c.activo===false?' · retirado':''}</span></td><td>${esc(c.cat||'-')}</td><td>${docCell(c.lic,e)}</td><td>${mulCell(c.multas)}</td><td>${x?x.n+' · última '+fmtS(x.last.dia):'<span class="mut">Ninguna</span>'}</td><td class="small mut">${c.verif?fmtS(c.verif):'-'}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm ghost" data-comu="${esc(c.ced)}">Comunicado</button><button class="btn sm" data-editcond="${esc(c.id)}">Editar</button></div></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Aún no hay conductores con ficha.</td></tr>'}
+ </tbody></table></div></div>
+ <p class="note-demo">El conductor igual escribe su nombre y documento en cada inspección. Si es nuevo, aparece arriba para que le crees la ficha cuando puedas.</p>`;
+}
+function vehForm(v,rev){
+ const e=E();v=v||{id:'v'+Date.now().toString(36),placa:'',tipo:e.tipos[0]||'particular',desc:'',docs:{},activo:true,_new:true};v.docs=v.docs||{};v.multas=v.multas||{n:0,valor:0};
+ openDlg(`<h2>${v._new?'Nuevo vehículo':'Editar '+esc(v.placa)}</h2>
+ <div class="f2"><label>Placa<input id="vPlaca" required maxlength="8" value="${esc(v.placa)}" style="text-transform:uppercase"></label>
+ <label>Tipo<select id="vTipo">${Object.entries(TIPOS).map(([k,n])=>`<option value="${k}" ${v.tipo===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
+ <label>Descripción (marca, modelo, uso)<input id="vDesc" value="${esc(v.desc)}"></label>
+ <div class="f2">${VDOCS.map(([k,n,src])=>`<label>${n} vence <span class="small">(${src==='RUNT'?'consúltalo en el RUNT':'según el documento'})</span><input type="date" id="vd_${k}" value="${esc(v.docs[k]||'')}"></label>`).join('')}</div>
+ <p class="small mut" style="margin:0">Comparendos pendientes: ${v.multas?.n||0}. Se registran uno por uno en la pestaña Comparendos.</p>
+ <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="vAct" ${v.activo!==false?'checked':''}> Vehículo activo (se le exige inspección diaria)</label>
+ <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="vRev" ${rev?'checked':''}> Revisado hoy en RUNT y SIMIT</label>
+ <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div>`,()=>{
+  const n=clone(E());const docs={};VDOCS.forEach(([k])=>{const x=$('#vd_'+k).value;if(x)docs[k]=x});
+  const o={id:v.id,placa:$('#vPlaca').value.trim().toUpperCase(),tipo:$('#vTipo').value,desc:$('#vDesc').value.trim(),docs,verif:$('#vRev').checked?TODAY:(v.verif||''),activo:$('#vAct').checked};
+  if(!o.placa)return false;
+  const i=n.vehiculos.findIndex(x=>x.id===v.id);if(i<0)n.vehiculos.push(o);else n.vehiculos[i]=o;
+  if(!n.tipos.includes(o.tipo))n.tipos.push(o.tipo);
+  saveEmp(n);toast('Vehículo guardado');
+ });
+}
+function condForm(c,rev){
+ c=c||{id:'c'+Date.now().toString(36),nombre:'',ced:'',cat:'',lic:'',activo:true,_new:true};c.multas=c.multas||{n:0,valor:0};
+ openDlg(`<h2>${c._new?'Nueva ficha de conductor':'Editar conductor'}</h2>
+ <label>Nombre completo<input id="cNom" required value="${esc(c.nombre)}"></label>
+ <div class="f2"><label>Número de documento<input id="cCed" inputmode="numeric" required value="${esc(c.ced)}"></label><label>Categoría de licencia<select id="cCat"><option value="">Selecciona</option>${CATS.map(k=>`<option ${c.cat===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
+ <div class="f2"><label>Licencia vence <span class="small">(consúltala en el RUNT)</span><input type="date" id="cLic" value="${esc(c.lic)}"></label></div>
+ <p class="small mut" style="margin:0">Comparendos pendientes: ${c.multas?.n||0}. Se registran uno por uno en la pestaña Comparendos.</p>
+ <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="cAct" ${c.activo!==false?'checked':''}> Activo en la empresa (desmarca cuando se retire)</label>
+ <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="cRev" ${rev?'checked':''}> Revisado hoy en RUNT y SIMIT</label>
+ <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div>`,()=>{
+  const n=clone(E());const o={id:c.id,nombre:titleCase($('#cNom').value),ced:$('#cCed').value.replace(/\D/g,''),cat:$('#cCat').value,lic:$('#cLic').value,verif:$('#cRev').checked?TODAY:(c.verif||''),activo:$('#cAct').checked};
+  if(!o.nombre||o.ced.length<5){toast('Escribe el nombre y el documento completos');return false}
+  if(n.conductores.some(x=>x.ced===o.ced&&x.id!==o.id)){toast('Ya existe una ficha con ese documento');return false}
+  const i=n.conductores.findIndex(x=>x.id===c.id);if(i<0)n.conductores.push(o);else n.conductores[i]=o;
+  saveEmp(n);toast('Ficha guardada');
+ });
+}
+/* ---------- vista comparendos ---------- */
+S.cf={desde:addDays(TODAY,-364),hasta:TODAY,estado:'',cat:'',q:''};
+function compFiltered(id){const f=S.cf,q=f.q.trim().toLowerCase();return S.comps.filter(c=>c.emp===id&&c.fecha>=f.desde&&c.fecha<=f.hasta&&(!f.estado||(f.estado==='abiertos'?OPEN.has(c.estado):c.estado===f.estado))&&(!f.cat||c.cat===f.cat)&&(!q||[c.placa,c.ced,c.nombre,c.num,c.codigo].join(' ').toLowerCase().includes(q)))}
+const hbars=(rows,col)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.length?`<div class="hb" style="margin-top:12px">${rows.map(([t,n,x])=>`<span>${esc(t)}</span><em>${n}</em><div class="bar"><i style="width:${n*100/mx}%;background:${col||'var(--bad)'}"></i></div>`).join('')}</div>`:'<p class="empty">Sin comparendos en el periodo.</p>'};
+function groupBy(list,k){const m={};list.forEach(c=>{const key=typeof k==='function'?k(c):c[k];m[key]=m[key]||[];m[key].push(c)});return Object.entries(m).sort((a,b)=>b[1].length-a[1].length)}
+function vComparendos(){
+ const e=E(),f=S.cf,list=compFiltered(e.id),open=list.filter(c=>OPEN.has(c.estado));
+ const byCond=groupBy(list.filter(c=>c.ced),'ced'),reinc=byCond.filter(([,l])=>l.length>=2).length;
+ const nameOf=ced=>(e.conductores.find(x=>x.ced===ced)||{}).nombre||(list.find(c=>c.ced===ced)||{}).nombre||ced;
+ const months=[];for(let i=11;i>=0;i--){const d=parseD(TODAY);d.setDate(1);d.setMonth(d.getMonth()-i);months.push(dkey(d).slice(0,7))}
+ const bm={};S.comps.filter(c=>c.emp===e.id).forEach(c=>{const k=String(c.fecha).slice(0,7);bm[k]=(bm[k]||0)+1});const mm=Math.max(1,...months.map(k=>bm[k]||0));
+ return `<div class="filters"><label>Desde<input type="date" id="cfDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="cfHasta" value="${f.hasta}"></label>
+ <label>Estado<select id="cfEst"><option value="">Todos</option><option value="abiertos" ${f.estado==='abiertos'?'selected':''}>Sin resolver</option>${ESTADOS.map(x=>`<option ${f.estado===x?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label>Tipo de infracción<select id="cfCat"><option value="">Todos</option>${INFCAT.map(x=>`<option ${f.cat===x?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label>Buscar<input id="cfQ" value="${esc(f.q)}" placeholder="Placa, documento, nombre o número"></label></div>
+ ${docKpis([[list.length,'comparendos en el periodo'],[money(list.reduce((a,c)=>a+(+c.valor||0),0)),'valor total'],[open.length,`sin resolver (${money(open.reduce((a,c)=>a+(+c.valor||0),0))})`,open.length?'alert':'good'],[reinc,'conductores reincidentes (2 o más)',reinc?'alert':'good']])}
+ <div class="card row" style="margin-bottom:16px"><div class="sp"><h3>Cargar comparendos desde Excel</h3><p class="mut small" style="margin:4px 0 0">Descarga la plantilla (trae los comparendos que ya tienes), diligénciala o corrígela y vuelve a cargarla. Se actualiza por número de comparendo.</p></div>
+ <button class="btn" data-act="compTpl">Descargar plantilla</button><label class="btn pri" style="display:inline-flex">Cargar Excel<input type="file" id="compFile" accept=".xlsx,.xls,.csv" style="display:none"></label></div>
+ <div class="grid g2"><div class="card"><h2>Por tipo de infracción</h2>${hbars(groupBy(list,'cat').map(([k,l])=>[k,l.length]))}</div>
+ <div class="card"><h2>Infracciones más frecuentes</h2>${hbars(groupBy(list,c=>`${c.codigo} · ${c.desc||catOf(c.codigo)}`).slice(0,8).map(([k,l])=>[k,l.length]),'var(--warn)')}</div>
+ <div class="card"><h2>Conductores con más comparendos</h2>${hbars(byCond.slice(0,8).map(([k,l])=>[`${nameOf(k)} · CC ${fmtCed(k)}`,l.length]),'var(--acc)')}</div>
+ <div class="card"><h2>Vehículos con más comparendos</h2>${hbars(groupBy(list.filter(c=>c.placa),'placa').slice(0,8).map(([k,l])=>[k,l.length]),'var(--dusk)')}</div></div>
+ <div class="card sec"><h2>Comparendos por mes, últimos 12 meses</h2><div class="chart" style="height:140px">${months.map(k=>`<div class="c" title="${k}: ${bm[k]||0}"><i style="height:${(bm[k]||0)*100/mm}%;background:var(--bad)"></i></div>`).join('')}</div><div class="xl">${months.map(k=>`<span>${MES[+k.slice(5)-1]}</span>`).join('')}</div></div>
+ <div class="row sec"><h2 class="sp">Detalle (${list.length})</h2><button class="btn" data-act="compPdf">Informe PDF</button><button class="btn" data-act="compXls">Excel</button><button class="btn pri" data-act="addComp">Agregar comparendo</button></div>
+ <div class="card" style="margin-top:12px;padding:8px 12px"><div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Número</th><th>Conductor</th><th>Placa</th><th>Infracción</th><th>Valor</th><th>Estado</th><th></th></tr></thead><tbody>
+ ${list.map(c=>`<tr><td>${fmtD(c.fecha)}</td><td class="small">${esc(c.num||'-')}</td><td>${esc(c.nombre||nameOf(c.ced)||'-')}${c.ced?`<br><span class="small mut">CC ${esc(fmtCed(c.ced))}</span>`:''}</td><td>${c.placa?`<span class="pl">${esc(c.placa)}</span>`:'-'}</td><td><b>${esc(c.codigo)}</b> ${esc(c.desc)}<br><span class="small mut">${esc(c.cat)}</span></td><td>${money(c.valor)}</td><td><span class="b ${OPEN.has(c.estado)?'b-bad':'b-ok'}">${esc(c.estado)}</span></td><td><button class="btn sm" data-editcomp="${esc(c.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Sin comparendos con estos filtros.</td></tr>'}
+ </tbody></table></div></div>
+ <p class="note-demo">Los códigos de infracción de la lista son de referencia; puedes escribir cualquier otro y elegir su tipo.</p>`;
+}
+function compForm(c){
+ const e=E();c=c||{id:'c'+uid(),emp:e.id,num:'',fecha:TODAY,placa:'',ced:'',nombre:'',codigo:'',desc:'',cat:'',valor:'',estado:'Pendiente',obs:'',_new:true};
+ openDlg(`<h2>${c._new?'Nuevo comparendo':'Editar comparendo'}</h2>
+ <div class="f2"><label>Número de comparendo<input id="kNum" value="${esc(c.num)}"></label><label>Fecha<input type="date" id="kFecha" required value="${esc(c.fecha)}"></label></div>
+ <div class="f2"><label>Placa<select id="kPlaca"><option value="">Sin placa</option>${e.vehiculos.map(v=>`<option ${c.placa===v.placa?'selected':''}>${esc(v.placa)}</option>`).join('')}</select></label>
+ <label>Conductor<select id="kCed"><option value="">Sin conductor identificado</option>${e.conductores.map(d=>`<option value="${esc(d.ced)}" ${c.ced===d.ced?'selected':''}>${esc(d.nombre)} · CC ${esc(fmtCed(d.ced))}</option>`).join('')}${c.ced&&!e.conductores.some(d=>d.ced===c.ced)?`<option value="${esc(c.ced)}" selected>${esc(c.nombre||'')} · CC ${esc(fmtCed(c.ced))}</option>`:''}</select></label></div>
+ <div class="f2"><label>Código de infracción<input id="kCod" list="codList" value="${esc(c.codigo)}" placeholder="Ej. C29"><datalist id="codList">${CODES.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</datalist></label>
+ <label>Tipo<select id="kCat">${INFCAT.map(x=>`<option ${(c.cat||catOf(c.codigo))===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+ <label>Descripción<input id="kDesc" value="${esc(c.desc)}"></label>
+ <div class="f2"><label>Valor<input type="number" min="0" step="100" id="kVal" value="${esc(c.valor)}"></label><label>Estado<select id="kEst">${ESTADOS.map(x=>`<option ${c.estado===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+ <label>Observaciones<input id="kObs" value="${esc(c.obs)}"></label>
+ <div class="row">${c._new?'':'<button class="btn ghost" value="del" formnovalidate>Eliminar</button>'}<span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div>`,sub=>{
+  if(sub==='del'){saveComps([{id:c.id,emp:c.emp,deleted:true}]);toast('Comparendo eliminado');return}
+  const ced=$('#kCed').value,d=e.conductores.find(x=>x.ced===ced);
+  const o={id:c.id,emp:e.id,num:$('#kNum').value.trim(),fecha:$('#kFecha').value,placa:$('#kPlaca').value,ced,nombre:d?d.nombre:(c.ced===ced?c.nombre:''),codigo:$('#kCod').value.trim().toUpperCase(),desc:$('#kDesc').value.trim(),cat:$('#kCat').value,valor:Math.max(0,+$('#kVal').value||0),estado:$('#kEst').value,obs:$('#kObs').value.trim()};
+  if(!o.fecha||(!o.placa&&!o.ced)){toast('Pon la fecha y la placa o el conductor');return false}
+  if(!o.desc)o.desc=(CODES.find(x=>x[0]===o.codigo)||[])[1]||'';
+  saveComps([o]);toast('Comparendo guardado');
+ });
+}
+const CCOLS=['Número de comparendo','Fecha','Placa','Documento del conductor','Nombre del conductor','Código de infracción','Descripción','Tipo de infracción','Valor','Estado','Observaciones'];
+const compRow=c=>({'Número de comparendo':c.num||'',Fecha:c.fecha,Placa:c.placa||'','Documento del conductor':c.ced||'','Nombre del conductor':c.nombre||'','Código de infracción':c.codigo||'',Descripción:c.desc||'','Tipo de infracción':c.cat||'',Valor:+c.valor||0,Estado:c.estado,Observaciones:c.obs||''});
+function exportCompTpl(){
+ if(!libs('xls'))return;const e=E(),X=window.XLSX,wb=X.utils.book_new();
+ const rows=S.comps.filter(c=>c.emp===e.id).map(compRow);
+ const ws=X.utils.json_to_sheet(rows.length?rows:[],{header:CCOLS});ws['!cols']=[22,12,9,16,26,10,44,20,12,16,30].map(w=>({wch:w}));
+ X.utils.book_append_sheet(wb,ws,'Comparendos');
+ X.utils.book_append_sheet(wb,sheetOf([['Fecha','Formato AAAA-MM-DD o DD/MM/AAAA.'],['Placa','Debe coincidir con un vehículo de la empresa. Puede ir vacía si el comparendo es solo del conductor.'],['Documento del conductor','Solo números. Puede ir vacío si es una fotomulta sin conductor identificado.'],['Código de infracción','Ej. C29. Ver la hoja Códigos.'],['Tipo de infracción',INFCAT.join(', ')+'. Si lo dejas vacío se toma del código.'],['Estado',ESTADOS.join(', ')+'. Si lo dejas vacío queda Pendiente.'],['Número de comparendo','Si ya existe, la fila actualiza ese comparendo. Si no, se crea uno nuevo.'],['Empresa',e.nombre]].map(([a,b])=>({Columna:a,Instrucción:b})),[24,90]),'Instrucciones');
+ X.utils.book_append_sheet(wb,sheetOf(CODES.map(([c,d,t])=>({Código:c,Descripción:d,'Tipo de infracción':t})),[10,60,22]),'Códigos');
+ saveFile(`Plantilla_comparendos_${slug(e.nombre)}.xlsx`,wbBlob(wb));
+}
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function cellDate(v){if(v instanceof Date&&!isNaN(v))return dkey(v);const t=String(v||'').trim();let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${pad(m[2])}-${pad(m[3])}`;m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(m)return`${m[3]}-${pad(m[2])}-${pad(m[1])}`;if(/^\d{5}$/.test(t)){const d=new Date(Date.UTC(1899,11,30)+(+t)*864e5);return dkey(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}return''}
+async function importComp(file){
+ if(!libs('xls'))return;const e=E(),X=window.XLSX;
+ let wb;try{wb=X.read(await file.arrayBuffer(),{cellDates:true})}catch(x){toast('No se pudo leer ese archivo');return}
+ const ws=wb.Sheets['Comparendos']||wb.Sheets[wb.SheetNames[0]];const raw=X.utils.sheet_to_json(ws,{defval:''});
+ const H={};CCOLS.forEach(c=>H[norm(c)]=c);
+ const plates=new Set(e.vehiculos.map(v=>v.placa)),mine=S.comps.filter(c=>c.emp===e.id),byNum={};mine.forEach(c=>{if(c.num)byNum[c.num]=c});
+ const ok=[],errs=[];let nuevos=0,act=0,igual=0;
+ raw.forEach((row,i)=>{const o={};Object.entries(row).forEach(([k,v])=>{const c=H[norm(k)];if(c)o[c]=v});
+  if(!Object.values(o).some(v=>String(v).trim()))return;
+  const fila=i+2,fecha=cellDate(o['Fecha']),placa=String(o['Placa']||'').toUpperCase().replace(/[^A-Z0-9]/g,''),ced=String(o['Documento del conductor']||'').replace(/\D/g,''),num=String(o['Número de comparendo']||'').trim();
+  const codigo=String(o['Código de infracción']||'').trim().toUpperCase(),est=ESTADOS.find(x=>norm(x)===norm(o['Estado']))||(String(o['Estado']).trim()?null:'Pendiente');
+  const cat=INFCAT.find(x=>norm(x)===norm(o['Tipo de infracción']))||catOf(codigo);
+  const valor=+String(o['Valor']).replace(/[^\d.]/g,'')||0;
+  if(!fecha)return errs.push(`Fila ${fila}: fecha no válida`);
+  if(!placa&&!ced)return errs.push(`Fila ${fila}: falta la placa o el documento`);
+  if(placa&&!plates.has(placa))return errs.push(`Fila ${fila}: la placa ${placa} no está en los vehículos de la empresa`);
+  if(!est)return errs.push(`Fila ${fila}: estado "${o['Estado']}" no reconocido`);
+  const prev=num&&byNum[num];const d=e.conductores.find(x=>x.ced===ced);
+  const rec={id:prev?prev.id:'c'+uid()+i,emp:e.id,num,fecha,placa,ced,nombre:String(o['Nombre del conductor']||'').trim()?titleCase(o['Nombre del conductor']):(d?d.nombre:''),codigo,desc:String(o['Descripción']||'').trim()||((CODES.find(x=>x[0]===codigo)||[])[1]||''),cat,valor,estado:est,obs:String(o['Observaciones']||'').trim()};
+  if(prev){const same=['fecha','placa','ced','codigo','desc','cat','valor','estado','obs'].every(k=>String(prev[k]??'')===String(rec[k]??''));if(same){igual++;return}act++}else nuevos++;
+  ok.push(rec);
+ });
+ openDlg(`<h2>Revisar carga de Excel</h2><div class="kpis"><div class="kpi good"><b>${nuevos}</b><span>nuevos</span></div><div class="kpi"><b>${act}</b><span>actualizados</span></div><div class="kpi"><b>${igual}</b><span>sin cambios</span></div><div class="kpi ${errs.length?'alert':''}"><b>${errs.length}</b><span>con errores</span></div></div>
+ ${errs.length?`<div class="stop"><b>Filas que no se cargan:</b><ul>${errs.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${errs.length>12?`<p class="small">Y ${errs.length-12} más.</p>`:''}</div>`:''}
+ <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok" ${ok.length?'':'disabled'}>Aplicar ${ok.length} cambio(s)</button></div>`,()=>{saveComps(ok);toast(`Listo: ${nuevos} nuevos y ${act} actualizados`)});
+}
+function exportCompXls(){if(!libs('xls'))return;const e=E(),X=window.XLSX,wb=X.utils.book_new(),list=compFiltered(e.id);
+ X.utils.book_append_sheet(wb,sheetOf(list.map(compRow),[22,12,9,16,26,10,44,20,12,16,30]),'Comparendos');
+ X.utils.book_append_sheet(wb,sheetOf(groupBy(list,'cat').map(([k,l])=>({'Tipo de infracción':k,Cantidad:l.length,Valor:l.reduce((a,c)=>a+(+c.valor||0),0)})),[24,10,14]),'Por tipo');
+ X.utils.book_append_sheet(wb,sheetOf(groupBy(list.filter(c=>c.ced),'ced').map(([k,l])=>({Documento:fmtCed(k),Conductor:(e.conductores.find(x=>x.ced===k)||l[0]).nombre||'',Cantidad:l.length,'Sin resolver':l.filter(c=>OPEN.has(c.estado)).length,Valor:l.reduce((a,c)=>a+(+c.valor||0),0)})),[14,28,10,12,14]),'Por conductor');
+ X.utils.book_append_sheet(wb,sheetOf(groupBy(list.filter(c=>c.placa),'placa').map(([k,l])=>({Placa:k,Cantidad:l.length,'Sin resolver':l.filter(c=>OPEN.has(c.estado)).length,Valor:l.reduce((a,c)=>a+(+c.valor||0),0)})),[10,10,12,14]),'Por vehículo');
+ saveFile(`Comparendos_${slug(e.nombre)}_${S.cf.desde}_a_${S.cf.hasta}.xlsx`,wbBlob(wb));
+}
+function exportCompPdf(){
+ if(!libs('pdf'))return;const e=E(),list=compFiltered(e.id),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+ let y=pdfHead(doc,e,'Informe de comparendos',`Periodo: ${fmtD(S.cf.desde)} a ${fmtD(S.cf.hasta)} · ${list.length} comparendos · ${money(list.reduce((a,c)=>a+(+c.valor||0),0))}`);
+ const [cr,cg,cb]=hex2rgb(e.color),hs={fillColor:[cr,cg,cb],textColor:inkOn(e.color)==='#ffffff'?255:26};
+ const sec=(t,head,body)=>{doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(t,10,y);doc.autoTable({startY:y+3,head:[head],body:body.length?body:[['Sin datos']],headStyles:hs,styles:{fontSize:8}});y=doc.lastAutoTable.finalY+8};
+ sec('Por tipo de infracción',['Tipo','Cantidad','Valor'],groupBy(list,'cat').map(([k,l])=>[k,l.length,money(l.reduce((a,c)=>a+(+c.valor||0),0))]));
+ sec('Conductores',['Conductor','Documento','Cantidad','Sin resolver'],groupBy(list.filter(c=>c.ced),'ced').map(([k,l])=>[(e.conductores.find(x=>x.ced===k)||l[0]).nombre||'',fmtCed(k),l.length,l.filter(c=>OPEN.has(c.estado)).length]));
+ sec('Detalle',['Fecha','Número','Conductor','Placa','Infracción','Valor','Estado'],list.map(c=>[fmtD(c.fecha),c.num||'',c.nombre||'',c.placa||'',`${c.codigo} ${c.desc}`,money(c.valor),c.estado]));
+ pdfFirma(doc,e,y);pdfFoot(doc,e);saveFile(`Comparendos_${slug(e.nombre)}_${S.cf.desde}_a_${S.cf.hasta}.pdf`,doc.output('blob'));
+}
+
+/* ---------- informes ---------- */
+S.rp={scope:'global',ref:'',desde:addDays(TODAY,-29),hasta:TODAY,pre:'30'};
+S.rpEd={};try{S.rpEd=JSON.parse(localStorage.getItem(LS+'.rped')||'{}')}catch(x){}
+const rpKey=()=>[S.emp,S.rp.scope,S.rp.ref,S.rp.desde,S.rp.hasta].join('|');
+const saveRpEd=()=>{try{localStorage.setItem(LS+'.rped',JSON.stringify(S.rpEd))}catch(x){}};
+function finalAnalisis(d){const ed=S.rpEd[rpKey()];const L=t=>String(t||'').split('\n').map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);return ed?{A:L(ed.A),Rc:L(ed.Rc),N:String(ed.N||'').trim(),edited:true}:{...d.analisis,N:'',edited:false}}
+const SCOPES={global:'Global: vehículos y conductores',veh:'Todos los vehículos',veh1:'Un vehículo',cond:'Todos los conductores',cond1:'Un conductor'};
+function allConds(e){const m={};e.conductores.forEach(c=>m[c.ced]={...c,ficha:true});condList(e.id).forEach(c=>{if(c.ced&&!m[c.ced])m[c.ced]={id:'x'+c.ced,nombre:c.nombre,ced:c.ced,cat:'',lic:'',multas:{n:0,valor:0},ficha:false}});return Object.values(m).sort((a,b)=>a.nombre.localeCompare(b.nombre))}
+const pctf=(a,b)=>b?Math.round(a*1000/b)/10:0;
+function repData(e,scope,ref,desde,hasta,noPrev){
+ let vehs=e.vehiculos.filter(v=>v.activo!==false),conds=allConds(e).filter(c=>c.activo!==false);
+ let ins=insOf(e.id).filter(r=>r.dia>=desde&&r.dia<=hasta),comps=S.comps.filter(c=>c.emp===e.id&&c.fecha>=desde&&c.fecha<=hasta);
+ const showVeh=['global','veh','veh1'].includes(scope),showCond=['global','cond','cond1'].includes(scope);
+ let titulo=SCOPES[scope];
+ if(scope==='veh1'){const v=e.vehiculos.find(x=>x.id===ref)||e.vehiculos[0];if(!v)return null;vehs=[v];ins=ins.filter(r=>r.veh===v.id);comps=comps.filter(c=>c.placa===v.placa);conds=conds.filter(c=>ins.some(r=>r.ced===c.ced));titulo=`Vehículo ${v.placa}`}
+ if(scope==='cond1'){const c=allConds(e).find(x=>x.ced===ref)||allConds(e)[0];if(!c)return null;conds=[c];ins=ins.filter(r=>r.ced===c.ced);comps=comps.filter(x=>x.ced===c.ced);vehs=e.vehiculos.filter(v=>ins.some(r=>r.veh===v.id));titulo=`Conductor ${c.nombre}`}
+ if(scope==='veh')comps=comps.filter(c=>c.placa);
+ if(scope==='cond')comps=comps.filter(c=>c.ced);
+ const fav=ins.filter(r=>r._est==='Favorable').length,nov=ins.filter(r=>r._est==='Con novedad').length,des=ins.filter(r=>r._est==='Desfavorable').length;
+ let cu=null;if(showVeh){const fin=hasta>TODAY?TODAY:hasta,days=Math.max(0,diff(desde,fin)+1),tot=vehs.filter(v=>v.activo!==false).length*days,seen=new Set(ins.map(r=>r.veh+'|'+r.dia));cu={pct:pct(seen.size,tot),hechas:seen.size,tot}}
+ const fails={};ins.forEach(r=>r._nc.forEach(i=>{fails[i.t]=fails[i.t]||{n:0,crit:i.crit};fails[i.t].n++}));
+ const top=Object.entries(fails).sort((a,b)=>b[1].n-a[1].n);
+ const open=comps.filter(c=>OPEN.has(c.estado)),cval=comps.reduce((a,c)=>a+(+c.valor||0),0),oval=open.reduce((a,c)=>a+(+c.valor||0),0);
+ const byCat=groupBy(comps,'cat');
+ const d={e,scope,ref,desde,hasta,titulo,showVeh,showCond,vehs,conds,ins,comps,fav,nov,des,cu,top,open,cval,oval,byCat};
+ if(!noPrev){const len=diff(desde,hasta)+1;d.prev=repData(e,scope,ref,addDays(desde,-len),addDays(desde,-1),true)}
+ d.analisis=noPrev?[]:analizar(d);return d;
+}
+function analizar(d){
+ const A=[],Rc=[],e=d.e,n=d.ins.length,P=d.prev,lim=e.alertas.diasDoc||30;
+ if(n){A.push(`Se registraron ${n} inspecciones preoperacionales. El ${pctf(d.fav,n)}% fueron favorables, el ${pctf(d.nov,n)}% tuvieron novedades y el ${pctf(d.des,n)}% resultaron desfavorables por un ítem crítico.`);
+  if(P&&P.ins.length){const a=pctf(d.fav,n),b=pctf(P.fav,P.ins.length),x=Math.round((a-b)*10)/10;A.push(Math.abs(x)<1?`Frente al periodo anterior, el porcentaje de inspecciones favorables se mantuvo estable (${b}% a ${a}%).`:`Frente al periodo anterior, las inspecciones favorables ${x>0?'mejoraron':'empeoraron'} ${Math.abs(x)} puntos (${b}% a ${a}%).`)}
+ }else A.push('No hay inspecciones registradas en el periodo seleccionado.');
+ if(d.cu&&d.cu.tot){A.push(`El cumplimiento de la inspección diaria fue de ${d.cu.pct}% (${d.cu.hechas} de ${d.cu.tot} vehículo-día). ${d.cu.pct>=95?'Es un nivel adecuado.':d.cu.pct>=85?'Hubo días sin inspección que conviene revisar.':'Es bajo: hubo vehículos que operaron sin inspección registrada.'}`);if(d.cu.pct<90)Rc.push('Reforzar el diligenciamiento diario de la inspección antes de iniciar la operación y revisar los días sin registro con los responsables.')}
+ if(d.top.length){A.push(`Las fallas más repetidas fueron: ${d.top.slice(0,3).map(([t,o])=>`${t} (${o.n})`).join(', ')}.`);const cr=d.top.filter(([,o])=>o.crit);if(cr.length)Rc.push(`Programar mantenimiento correctivo y verificar el cierre de las fallas críticas, en especial: ${cr.slice(0,2).map(([t])=>t.toLowerCase()).join(' y ')}.`)}
+ if(d.scope!=='veh1'&&d.showVeh&&n){const g=groupBy(d.ins.filter(r=>r._est==='Desfavorable'),'placa');if(g.length)A.push(`El vehículo con más inspecciones desfavorables fue ${g[0][0]} (${g[0][1].length}).`)}
+ if(d.scope!=='cond1'&&d.showCond&&n){const g=Object.entries(d.ins.reduce((m,r)=>{if(r._nc.length){m[r.cond]=(m[r.cond]||0)+r._nc.length}return m},{})).sort((a,b)=>b[1]-a[1]);if(g.length)A.push(`El conductor que más novedades reportó fue ${g[0][0]} (${g[0][1]}). Reportar novedades es positivo: indica una inspección real.`)}
+ if(d.showVeh){const venc=[],prox=[];d.vehs.forEach(v=>VDOCS.forEach(([k,nm])=>{const x=docSt(v.docs?.[k],e);if(x.k!=null){if(x.k<0)venc.push(`${nm} de ${v.placa}`);else if(x.c==='b-w')prox.push(`${nm} de ${v.placa} (${x.k} días)`)}}));
+  if(venc.length){A.push(`Documentos vencidos: ${venc.join(', ')}.`);Rc.push(`No permitir la operación de los vehículos con documentos vencidos hasta renovarlos: ${venc.join(', ')}.`)}
+  if(prox.length)A.push(`Vencen en los próximos ${lim} días: ${prox.join(', ')}.`);if(!venc.length&&!prox.length&&d.vehs.length)A.push('La documentación de los vehículos está vigente.')}
+ if(d.showCond){const venc=d.conds.filter(c=>docSt(c.lic,e).k<0),prox=d.conds.filter(c=>docSt(c.lic,e).c==='b-w'),sin=d.conds.filter(c=>!c.ficha);
+  if(venc.length){A.push(`Licencias vencidas: ${venc.map(c=>c.nombre).join(', ')}.`);Rc.push('Suspender la asignación de vehículos a los conductores con licencia vencida hasta que la renueven.')}
+  if(prox.length)A.push(`Licencias por vencer en ${lim} días: ${prox.map(c=>`${c.nombre} (${docSt(c.lic,e).k} días)`).join(', ')}.`);
+  if(sin.length&&d.scope!=='cond1'){A.push(`${sin.length} conductor(es) inspeccionaron vehículos sin tener ficha registrada: ${sin.map(c=>c.nombre).join(', ')}.`);Rc.push('Crear la ficha de los conductores nuevos y verificar su licencia y comparendos en el RUNT y el SIMIT.')}}
+ const nc=d.comps.length;
+ if(nc){const t=d.byCat[0];A.push(`${nc===1?'Se registró 1 comparendo':`Se registraron ${nc} comparendos`} por ${money(d.cval)}. El tipo más frecuente fue ${t[0].toLowerCase()} (${pct(t[1].length,nc)}%).`);
+  if(P){const pn=P.comps.length;if(pn)A.push(`En el periodo anterior hubo ${pn}, es decir ${nc>pn?'un aumento':nc<pn?'una disminución':'la misma cantidad'}${nc!==pn?` de ${Math.abs(nc-pn)}`:''}.`)}
+  const tip={'Velocidad':'Realizar una capacitación en velocidad segura y revisar los límites de las rutas habituales.','Celular al conducir':'Hacer una campaña de cero celular al conducir y definir protocolos de comunicación con los conductores.','Cinturón o casco':'Verificar en cada inspección el uso de cinturón, casco y elementos de protección.','Semáforo y señales':'Programar formación en manejo defensivo y respeto de la señalización.','Estacionamiento':'Definir zonas autorizadas de parqueo y cargue en las rutas.','Documentos':'Fortalecer el control documental antes de despachar los vehículos.','Alcohol':'Aplicar pruebas de alcoholimetría aleatorias y reforzar la política de alcohol y drogas.'};
+  if(tip[t[0]])Rc.push(tip[t[0]]);
+  if(d.scope!=='cond1'){const re=groupBy(d.comps.filter(c=>c.ced),'ced').filter(([,l])=>l.length>=2);if(re.length){A.push(`Conductores reincidentes (2 o más comparendos): ${re.map(([k,l])=>`${(d.conds.find(c=>c.ced===k)||l[0]).nombre} (${l.length})`).join(', ')}.`);Rc.push('Hacer seguimiento individual y un plan de acción con los conductores reincidentes.')}}
+  if(d.open.length){A.push(`Quedan ${d.open.length} comparendo(s) sin resolver por ${money(d.oval)}.`);Rc.push('Gestionar el pago, el acuerdo de pago o la impugnación de los comparendos sin resolver.')}
+ }else A.push('No se registraron comparendos en el periodo.');
+ if(!Rc.length)Rc.push('Mantener las prácticas actuales y el seguimiento periódico.');
+ return {A,Rc};
+}
+function vInformes(){
+ const e=E(),r=S.rp,vs=e.vehiculos,cs=allConds(e);
+ if(r.scope==='veh1'&&!vs.some(v=>v.id===r.ref))r.ref=vs[0]?.id||'';
+ if(r.scope==='cond1'&&!cs.some(c=>c.ced===r.ref))r.ref=cs[0]?.ced||'';
+ const d=repData(e,r.scope,r.ref,r.desde,r.hasta);
+ const P=[['30','30 días'],['mes','Este mes'],['mesant','Mes anterior'],['90','Trimestre'],['365','Último año']];
+ return `<div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start">
+ <div class="card grid" style="gap:14px"><h2>Arma tu informe</h2>
+  <label>Alcance<select id="rScope">${Object.entries(SCOPES).map(([k,n])=>`<option value="${k}" ${r.scope===k?'selected':''}>${n}</option>`).join('')}</select></label>
+  ${r.scope==='veh1'?`<label>Vehículo<select id="rRef">${vs.map(v=>`<option value="${esc(v.id)}" ${r.ref===v.id?'selected':''}>${esc(v.placa)} · ${esc(TIPOS[v.tipo])}</option>`).join('')}</select></label>`:''}
+  ${r.scope==='cond1'?`<label>Conductor<select id="rRef">${cs.map(c=>`<option value="${esc(c.ced)}" ${r.ref===c.ced?'selected':''}>${esc(c.nombre)} · CC ${esc(fmtCed(c.ced))}</option>`).join('')}</select></label>`:''}
+  <div class="chips">${P.map(([k,n])=>`<button class="chip ${r.pre===k?'on':''}" data-rpre="${k}">${n}</button>`).join('')}</div>
+  <div class="f2"><label>Desde<input type="date" id="rDesde" value="${r.desde}"></label><label>Hasta<input type="date" id="rHasta" value="${r.hasta}"></label></div>
+  <div class="row"><button class="btn pri" data-act="repPdf">Descargar PDF</button><button class="btn" data-act="repXls">Descargar Excel</button></div>
+  <p class="mut small" style="margin:0">El informe incluye inspecciones, documentos y comparendos del alcance elegido, con el análisis que ves aquí.</p></div>
+ <div class="card">${d?`<div class="small mut">${esc(e.nombre)} · ${fmtD(r.desde)} a ${fmtD(r.hasta)}</div><h2 style="margin:4px 0 14px">${esc(d.titulo)}</h2>
+  ${docKpis([[d.ins.length,'inspecciones'],[d.ins.length?pctf(d.fav,d.ins.length)+'%':'-','favorables'],...(d.cu?[[d.cu.pct+'%','cumplimiento']]:[]),[d.comps.length,'comparendos',d.comps.length?'alert':'good']])}
+  ${(()=>{const f=finalAnalisis(d);return `<div class="row"><h3 class="sp">Análisis</h3><span class="b ${f.edited?'b-w':'b-n'}" id="rpBadge">${f.edited?'Editado por ti':'Automático'}</span>${f.edited?'<button class="btn sm ghost" data-act="rpReset">Volver al automático</button>':''}</div>
+  <p class="small mut" style="margin:4px 0 8px">Puedes cambiar, borrar o agregar texto. Cada línea sale como un punto en el informe.</p>
+  <textarea id="rpA" rows="10" style="min-height:220px">${esc(f.A.map(x=>'• '+x).join('\n'))}</textarea>
+  <h3 style="margin-top:16px">Recomendaciones</h3><textarea id="rpRc" rows="6" style="min-height:140px;margin-top:8px">${esc(f.Rc.map(x=>'• '+x).join('\n'))}</textarea>
+  <h3 style="margin-top:16px">Observaciones del responsable PESV <span class="small mut">(opcional)</span></h3><textarea id="rpN" rows="4" style="margin-top:8px" placeholder="Conclusiones, compromisos, plan de acción…">${esc(f.N)}</textarea>`})()}`:'<p class="empty">No hay datos para este alcance.</p>'}</div></div>
+ <p class="note-demo">El análisis se arma solo con los datos del periodo. Lo puedes complementar con tu criterio antes de enviarlo.</p>
+ ${vComunicado(e)}`;
+}
+function exportRepPdf(){
+ if(!libs('pdf'))return;const e=E(),r=S.rp,d=repData(e,r.scope,r.ref,r.desde,r.hasta);if(!d)return toast('No hay datos para este alcance');
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+ let y=pdfHead(doc,e,`Informe PESV · ${d.titulo}`,`Periodo: ${fmtD(r.desde)} a ${fmtD(r.hasta)}`);
+ const [cr,cg,cb]=hex2rgb(e.color),hs={fillColor:[cr,cg,cb],textColor:inkOn(e.color)==='#ffffff'?255:26},W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ const K=[[String(d.ins.length),'Inspecciones'],[d.ins.length?pctf(d.fav,d.ins.length)+'%':'-','Favorables'],[String(d.des),'Desfavorables'],...(d.cu?[[d.cu.pct+'%','Cumplimiento']]:[]),[String(d.comps.length),'Comparendos']];
+ const bw=(W-20-(K.length-1)*3)/K.length;K.forEach(([n,l],i)=>{const x=10+i*(bw+3);doc.setFillColor(246,244,248);doc.roundedRect(x,y,bw,18,2,2,'F');doc.setFontSize(15);doc.setFont('helvetica','bold');doc.setTextColor(26);doc.text(n,x+4,y+9);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(90);doc.text(l,x+4,y+14.5)});
+ doc.setTextColor(26);y+=26;
+ const para=(t,items)=>{if(y>H-40){doc.addPage();y=20}doc.setFontSize(12);doc.setFont('helvetica','bold');doc.text(t,10,y);y+=6;doc.setFontSize(9.5);doc.setFont('helvetica','normal');items.forEach(x=>{const L=doc.splitTextToSize('•  '+x,W-22);if(y+L.length*4.6>H-18){doc.addPage();y=20}doc.text(L,12,y);y+=L.length*4.6+1.5});y+=4};
+ const F=finalAnalisis(d);para('Análisis',F.A);para('Recomendaciones',F.Rc);if(F.N){if(y>H-40){doc.addPage();y=20}doc.setFontSize(12);doc.setFont('helvetica','bold');doc.text('Observaciones del responsable PESV',10,y);y+=6;doc.setFontSize(9.5);doc.setFont('helvetica','normal');const L=doc.splitTextToSize(F.N,W-20);doc.text(L,10,y);y+=L.length*4.6+8}
+ const tbl=(t,head,body,opts={})=>{if(y>H-40){doc.addPage();y=20}doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(t,10,y);doc.autoTable({startY:y+3,head:[head],body:body.length?body:[['Sin datos']],headStyles:hs,styles:{fontSize:8},...opts});y=doc.lastAutoTable.finalY+8};
+ const stD=f=>f?docSt(f,e).t:'Sin dato';
+ const col={didParseCell:x=>{if(x.section!=='body')return;const t=String(x.cell.raw);if(/^Vencid|Desfavorable|pendiente/i.test(t))x.cell.styles.textColor=[200,40,60];else if(/^Vence en|Con novedad/.test(t))x.cell.styles.textColor=[194,124,14]}};
+ if(d.showVeh)tbl('Vehículos',['Placa','Tipo','Inspecc.','% fav.','Desfav.','SOAT','Técnico-mecánica','Comparendos','Sin resolver'],d.vehs.map(v=>{const L=d.ins.filter(r=>r.veh===v.id),C=d.comps.filter(c=>c.placa===v.placa);return[v.placa,TIPOS[v.tipo],L.length,L.length?pct(L.filter(r=>r._est==='Favorable').length,L.length)+'%':'-',L.filter(r=>r._est==='Desfavorable').length,stD(v.docs?.soat),stD(v.docs?.rtm),C.length,C.filter(c=>OPEN.has(c.estado)).length]}),col);
+ if(d.showCond)tbl('Conductores',['Conductor','Documento','Cat.','Licencia','Inspecc.','Novedades','Desfav.','Comparendos','Sin resolver'],d.conds.map(c=>{const L=d.ins.filter(r=>r.ced===c.ced),C=d.comps.filter(x=>x.ced===c.ced);return[c.nombre+(c.ficha?'':' (sin ficha)'),fmtCed(c.ced),c.cat||'-',stD(c.lic),L.length,L.reduce((a,r)=>a+r._nc.length,0),L.filter(r=>r._est==='Desfavorable').length,C.length,C.filter(x=>OPEN.has(x.estado)).length]}),col);
+ tbl('Fallas más frecuentes en las inspecciones',['Ítem','Crítico','Veces'],d.top.slice(0,10).map(([t,o])=>[t,o.crit?'Sí':'No',o.n]));
+ tbl('Comparendos por tipo de infracción',['Tipo','Cantidad','Valor'],d.byCat.map(([k,l])=>[k,l.length,money(l.reduce((a,c)=>a+(+c.valor||0),0))]));
+ if(['veh1','cond1'].includes(d.scope)){
+  tbl('Detalle de inspecciones',['Fecha','Hora',d.scope==='veh1'?'Conductor':'Placa','Resultado','Novedades'],d.ins.map(r=>[fmtD(r.dia),r.hora,d.scope==='veh1'?r.cond:r.placa,r._est,r._nc.map(i=>i.t).join(', ')]),col);
+  tbl('Detalle de comparendos',['Fecha','Número','Infracción','Valor','Estado'],d.comps.map(c=>[fmtD(c.fecha),c.num||'',`${c.codigo} ${c.desc}`,money(c.valor),c.estado]),col);
+ }
+ pdfFirma(doc,e,y);pdfFoot(doc,e);saveFile(`Informe_${slug(d.titulo)}_${slug(e.nombre)}_${r.desde}_a_${r.hasta}.pdf`,doc.output('blob'));
+}
+function exportRepXls(){
+ if(!libs('xls'))return;const e=E(),r=S.rp,d=repData(e,r.scope,r.ref,r.desde,r.hasta);if(!d)return toast('No hay datos para este alcance');
+ const X=window.XLSX,wb=X.utils.book_new();
+ X.utils.book_append_sheet(wb,sheetOf([{Tema:'Empresa',Detalle:e.nombre},{Tema:'Alcance',Detalle:d.titulo},{Tema:'Periodo',Detalle:`${r.desde} a ${r.hasta}`},{Tema:'Inspecciones',Detalle:d.ins.length},{Tema:'Favorables',Detalle:d.fav},{Tema:'Con novedad',Detalle:d.nov},{Tema:'Desfavorables',Detalle:d.des},...(d.cu?[{Tema:'Cumplimiento %',Detalle:d.cu.pct}]:[]),{Tema:'Comparendos',Detalle:d.comps.length},{Tema:'Valor comparendos',Detalle:d.cval},...(F=>[...F.A.map(x=>({Tema:'Análisis',Detalle:x})),...F.Rc.map(x=>({Tema:'Recomendación',Detalle:x})),...(F.N?[{Tema:'Observaciones',Detalle:F.N}]:[])])(finalAnalisis(d))],[18,120]),'Resumen y análisis');
+ X.utils.book_append_sheet(wb,sheetOf(d.ins.map(xRow),[11,7,9,20,26,14,11,8,18,14,12,40,60,40]),'Inspecciones');
+ if(d.showVeh)X.utils.book_append_sheet(wb,sheetOf(d.vehs.map(v=>{const o={Placa:v.placa,Tipo:TIPOS[v.tipo]};VDOCS.forEach(([k,n])=>{o[n]=v.docs?.[k]||'';o[n+' estado']=v.docs?.[k]?docSt(v.docs[k],e).t:'Sin dato'});o['Comparendos periodo']=d.comps.filter(c=>c.placa===v.placa).length;return o}),[9,18,12,14,12,14,12,14,12,14,12]),'Vehículos');
+ if(d.showCond)X.utils.book_append_sheet(wb,sheetOf(d.conds.map(c=>({Conductor:c.nombre,Documento:fmtCed(c.ced),Ficha:c.ficha?'Sí':'No',Categoría:c.cat||'','Licencia vence':c.lic||'','Estado licencia':c.lic?docSt(c.lic,e).t:'Sin dato',Inspecciones:d.ins.filter(r=>r.ced===c.ced).length,'Comparendos periodo':d.comps.filter(x=>x.ced===c.ced).length})),[28,14,7,10,14,16,12,12]),'Conductores');
+ X.utils.book_append_sheet(wb,sheetOf(d.comps.map(compRow),[22,12,9,16,26,10,44,20,12,16,30]),'Comparendos');
+ saveFile(`Informe_${slug(d.titulo)}_${slug(e.nombre)}_${r.desde}_a_${r.hasta}.xlsx`,wbBlob(wb));
+}
+/* ---------- comunicado al colaborador ---------- */
+S.com={ced:'',temas:{lic:true,comp:true,insp:true,veh:false}};
+S.comEd={};try{S.comEd=JSON.parse(localStorage.getItem(LS+'.comed')||'{}')}catch(x){}
+const TEMAS={lic:'Licencia de conducción',comp:'Comparendos',insp:'Inspecciones preoperacionales',veh:'Documentos de los vehículos que conduce'};
+const comKey=()=>[S.emp,S.com.ced,Object.keys(TEMAS).filter(k=>S.com.temas[k]).join(''),S.rp.desde,S.rp.hasta].join('|');
+const saveComEd=()=>{try{localStorage.setItem(LS+'.comed',JSON.stringify(S.comEd))}catch(x){}};
+function comData(e){
+ const cs=allConds(e);if(!cs.length)return null;if(!cs.some(c=>c.ced===S.com.ced))S.com.ced=cs[0].ced;
+ const c=cs.find(x=>x.ced===S.com.ced),{desde,hasta}=S.rp;
+ const ins=insOf(e.id).filter(r=>r.ced===c.ced&&r.dia>=desde&&r.dia<=hasta),last=insOf(e.id).find(r=>r.ced===c.ced);
+ const open=S.comps.filter(x=>x.emp===e.id&&x.ced===c.ced&&OPEN.has(x.estado)),per=S.comps.filter(x=>x.emp===e.id&&x.ced===c.ced&&x.fecha>=desde&&x.fecha<=hasta);
+ const vehs=e.vehiculos.filter(v=>ins.some(r=>r.veh===v.id));
+ const tarde=ins.filter(r=>r.hora>(e.alertas.hora||'08:00'));
+ return{e,c,ins,last,open,per,vehs,tarde,desde,hasta};
+}
+function comAuto(d){
+ const {e,c,ins}=d,T=S.com.temas,L=[],asunto=[];
+ const lic=docSt(c.lic,e);
+ L.push('Cordial saludo.','',`En el marco del Plan Estratégico de Seguridad Vial (PESV) de ${e.nombre}, y como parte del seguimiento que realizamos a los conductores, le informamos la situación identificada con corte al ${fmtD(TODAY)}:`,'');
+ if(T.lic){asunto.push('licencia de conducción');L.push('LICENCIA DE CONDUCCIÓN');
+  if(!c.lic)L.push('• No tenemos registrada la fecha de vencimiento de su licencia de conducción.','• Le solicitamos presentar copia de su licencia vigente al área de Seguridad y Salud en el Trabajo.');
+  else if(lic.k<0)L.push(`• Su licencia de conducción${c.cat?' categoría '+c.cat:''} se encuentra VENCIDA desde el ${fmtD(c.lic)}.`,'• Mientras no la renueve no está autorizado para conducir vehículos de la empresa.','• Le solicitamos adelantar la renovación de inmediato y presentar el soporte al área de SST.');
+  else if(lic.c==='b-w')L.push(`• Su licencia de conducción${c.cat?' categoría '+c.cat:''} vence el ${fmtD(c.lic)}, es decir, en ${lic.k} días.`,'• Le solicitamos programar la renovación con anticipación y presentar el soporte al área de SST.');
+  else L.push(`• Su licencia de conducción${c.cat?' categoría '+c.cat:''} se encuentra vigente hasta el ${fmtD(c.lic)}.`);
+  L.push('')}
+ if(T.comp){asunto.push('comparendos');L.push('COMPARENDOS');
+  if(d.open.length){L.push(`• Registra ${d.open.length} comparendo(s) sin resolver por un valor total de ${money(d.open.reduce((a,x)=>a+(+x.valor||0),0))}:`,'[TABLA DE COMPARENDOS]');
+   const g=groupBy(d.open,'cat');L.push(`• Tipo de infracción: ${g.map(([k,l])=>`${k.toLowerCase()} (${l.length})`).join(', ')}.`,'• Le solicitamos ponerse al día, o suscribir un acuerdo de pago, y entregar el soporte al área de SST en un plazo máximo de 5 días hábiles.')}
+  else L.push('• No registra comparendos pendientes a la fecha.');
+  if(d.per.length>=2)L.push(`• En el periodo del ${fmtD(d.desde)} al ${fmtD(d.hasta)} registró ${d.per.length} comparendos, por lo que será incluido en el plan de seguimiento a conductores reincidentes.`);
+  L.push('')}
+ if(T.insp){asunto.push('inspección preoperacional');L.push('INSPECCIÓN PREOPERACIONAL');
+  if(!ins.length)L.push(`• Entre el ${fmtD(d.desde)} y el ${fmtD(d.hasta)} no registra inspecciones preoperacionales${d.last?`; la última fue el ${fmtD(d.last.dia)}`:''}.`);
+  else{const des=ins.filter(r=>r._est==='Desfavorable').length,nc=ins.reduce((a,r)=>a+r._nc.length,0);
+   L.push(`• Entre el ${fmtD(d.desde)} y el ${fmtD(d.hasta)} registró ${ins.length} inspecciones preoperacionales, ${des} de ellas desfavorables, con ${nc} novedad(es) reportada(s).`);
+   if(d.tarde.length)L.push(`• ${d.tarde.length} inspección(es) se registraron después de la hora límite (${e.alertas.hora}). La inspección debe hacerse antes de iniciar la operación.`);
+   if(d.last&&diff(d.last.dia,TODAY)>3)L.push(`• No registra inspecciones desde el ${fmtD(d.last.dia)}.`);}
+  L.push('• Le recordamos que la inspección preoperacional es obligatoria antes de iniciar cada jornada, debe diligenciarse a conciencia revisando cada ítem, y si un ítem crítico no cumple el vehículo no debe salir a operar.','')}
+ if(T.veh){asunto.push('documentos del vehículo');L.push('DOCUMENTOS DE LOS VEHÍCULOS QUE CONDUCE');
+  const items=[];d.vehs.forEach(v=>VDOCS.forEach(([k,n])=>{const x=docSt(v.docs?.[k],e);if(x.k!=null&&x.c!=='b-ok')items.push(`• ${n} del vehículo ${v.placa}: ${x.k<0?'vencido desde el '+fmtD(v.docs[k]):'vence el '+fmtD(v.docs[k])}.`)}));
+  if(items.length)L.push(...items,'• Antes de conducir, verifique que el vehículo tenga sus documentos vigentes. Si alguno está vencido, no lo opere e informe al área de SST.');else L.push(`• Los documentos de los vehículos que conduce (${d.vehs.map(v=>v.placa).join(', ')||'sin vehículos en el periodo'}) se encuentran vigentes.`);
+  L.push('')}
+ L.push('Agradecemos su compromiso con la seguridad vial, la suya y la de quienes comparten la vía. Este comunicado hace parte del seguimiento del PESV y se archiva en su hoja de vida.','','Atentamente,');
+ return{asunto:'Comunicado sobre '+(asunto.length>1?asunto.slice(0,-1).join(', ')+' y '+asunto.slice(-1):asunto[0]||'seguridad vial')+' · PESV',cuerpo:L.join('\n')};
+}
+function vComunicado(e){
+ const d=comData(e);if(!d)return `<div class="card sec"><h2>Comunicado al colaborador</h2><p class="empty">Aún no hay conductores.</p></div>`;
+ const ed=S.comEd[comKey()],auto=comAuto(d),f=ed||auto;
+ return `<div class="card sec" id="comCard"><div class="row"><div class="sp"><h2>Comunicado al colaborador</h2><p class="mut small" style="margin:4px 0 0">Un comunicado formal para el conductor, con los temas que elijas. Usa el mismo periodo del informe.</p></div><span class="b ${ed?'b-w':'b-n'}" id="comBadge">${ed?'Editado por ti':'Automático'}</span></div>
+ <div class="grid g2" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
+ <div class="grid" style="gap:14px;align-content:start"><label>Conductor<select id="comCed">${allConds(e).map(c=>`<option value="${esc(c.ced)}" ${c.ced===d.c.ced?'selected':''}>${esc(c.nombre)} · CC ${esc(fmtCed(c.ced))}</option>`).join('')}</select></label>
+  <div><div class="mut small" style="margin-bottom:6px">Qué incluir</div>${Object.entries(TEMAS).map(([k,n])=>`<label class="sw" style="padding:8px 0"><span>${n}</span><input type="checkbox" data-tema="${k}" ${S.com.temas[k]?'checked':''}></label>`).join('')}</div>
+  <div class="small mut">Situación: licencia ${esc(docSt(d.c.lic,e).t.toLowerCase())} · ${d.open.length} comparendo(s) sin resolver · ${d.ins.length} inspección(es) en el periodo</div>
+  <div class="row"><button class="btn pri" data-act="comPdf">Descargar comunicado PDF</button>${ed?'<button class="btn ghost" data-act="comReset">Volver al automático</button>':''}</div></div>
+ <div class="grid" style="gap:10px"><label>Asunto<input id="comAs" value="${esc(f.asunto)}"></label><label>Texto del comunicado<textarea id="comTx" style="min-height:380px">${esc(f.cuerpo)}</textarea></label>
+  <p class="small mut" style="margin:0">Los títulos en MAYÚSCULAS salen resaltados y las líneas con • salen como puntos. ${S.com.temas.comp&&d.open.length?'La línea [TABLA DE COMPARENDOS] se reemplaza por el detalle.':''}</p></div></div></div>`;
+}
+function exportComPdf(){
+ if(!libs('pdf'))return;const e=E(),d=comData(e);if(!d)return;const ed=S.comEd[comKey()],f=ed||comAuto(d);
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ pdfHead(doc,e,'','');doc.setFillColor(255,255,255);doc.rect(0,31,W,25,'F');
+ let y=44;doc.setFontSize(10);doc.setTextColor(26);doc.setFont('helvetica','normal');
+ doc.text(`${e.ciudad||''}, ${fmtD(TODAY)}`,15,y);doc.text(`Consecutivo: PESV-COM-${TODAY.replace(/-/g,'')}-${String(d.c.ced).slice(-4)}`,W-15,y,{align:'right'});y+=12;
+ doc.text('Señor(a)',15,y);y+=5;doc.setFont('helvetica','bold');doc.text(d.c.nombre,15,y);y+=5;doc.setFont('helvetica','normal');doc.text(`C.C. ${fmtCed(d.c.ced)}`,15,y);y+=5;doc.text(`Conductor · ${e.nombre}`,15,y);y+=10;
+ doc.setFont('helvetica','bold');const as=doc.splitTextToSize('Asunto: '+f.asunto,W-30);doc.text(as,15,y);y+=as.length*5+5;
+ const np=()=>{if(y>H-25){doc.addPage();y=22}};
+ let tablaHecha=false;const tabla=()=>{if(tablaHecha||!(S.com.temas.comp&&d.open.length))return;tablaHecha=true;np();const [cr,cg,cb]=hex2rgb(e.color);doc.autoTable({startY:y,margin:{left:21,right:15},head:[['Fecha','Número','Placa','Infracción','Valor','Estado']],headStyles:{fillColor:[cr,cg,cb],textColor:inkOn(e.color)==='#ffffff'?255:26},styles:{fontSize:8.5},body:d.open.map(x=>[fmtD(x.fecha),x.num||'',x.placa||'',`${x.codigo} ${x.desc}`,money(x.valor),x.estado])});y=doc.lastAutoTable.finalY+5};
+ String(f.cuerpo).split('\n').forEach(line=>{const t=line.trimEnd();if(!t.trim()){y+=3;return}
+  if(/^\[tabla de comparendos\]$/i.test(t.trim())){tabla();return}
+  if(/^atentamente/i.test(t.trim())){tabla();if(y>H-62){doc.addPage();y=30}}
+  const head=t===t.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]{4}/.test(t),bul=/^\s*[•\-]\s*/.test(t);
+  doc.setFont('helvetica',head?'bold':'normal');doc.setFontSize(head?10.5:10);
+  const txt=bul?t.replace(/^\s*[•\-]\s*/,''):t,L=doc.splitTextToSize(txt,W-30-(bul?6:0));
+  L.forEach((l,i)=>{np();if(bul&&i===0)doc.text('•',17,y);doc.text(l,bul?21:15,y);y+=5});if(head)y+=1});
+ tabla();if(y>H-50){doc.addPage();y=30}y+=6;
+ firmaImg(doc,e,15,y+13,62,19);doc.setDrawColor(120);doc.line(15,y+14,85,y+14);doc.line(W-85,y+14,W-15,y+14);doc.setFontSize(9);doc.setFont('helvetica','bold');doc.text(String(firmaNom(e)),15,y+19);doc.text('Recibí y entiendo',W-85,y+19);
+ doc.setFont('helvetica','normal');doc.text(String(firmaCargo(e)),15,y+24);doc.text(String(e.nombre),15,y+29);doc.text(`${d.c.nombre} · C.C. ${fmtCed(d.c.ced)}`,W-85,y+24);doc.text('Fecha de recibido: ____________',W-85,y+29);
+ pdfFoot(doc,e);saveFile(`Comunicado_${slug(d.c.nombre)}_${TODAY}.pdf`,doc.output('blob'));
+}
+
+function exportAllPdf(){
+ if(!libs('pdf'))return;const d30=addDays(TODAY,-29),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ doc.setFillColor(11,93,99);doc.rect(0,0,W,30,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Panorama PESV de todas las empresas',10,14);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(`Periodo: ${fmtD(d30)} a ${fmtD(TODAY)} · Generado el ${fmtD(TODAY)}`,10,21);doc.setTextColor(26);
+ const Ds=S.order.map(id=>repData(S.emps[id],'global','',d30,TODAY));
+ doc.autoTable({startY:38,head:[['Empresa','Inspecc.','Cumplim.','% fav.','Desfav.','Docs vencidos','Comparendos','Sin resolver']],headStyles:{fillColor:[11,93,99]},styles:{fontSize:8.5},body:Ds.map(d=>{const s=docSummary(d.e);return[d.e.nombre,d.ins.length,(d.cu?d.cu.pct:0)+'%',pctf(d.fav,d.ins.length)+'%',d.des,s.venc,d.comps.length,d.open.length]})});
+ let y=doc.lastAutoTable.finalY+10;
+ Ds.forEach(d=>{if(y>H-50){doc.addPage();y=20}const [r,g,b]=hex2rgb(d.e.color);doc.setFillColor(r,g,b);doc.rect(10,y-4.5,3,6,'F');doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(d.e.nombre,15,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+  [...d.analisis.A.slice(0,6),...d.analisis.Rc.slice(0,3).map(x=>'Recomendación: '+x)].forEach(x=>{const L=doc.splitTextToSize('•  '+x,W-22);if(y+L.length*4.6>H-18){doc.addPage();y=20}doc.text(L,12,y);y+=L.length*4.6+1.5});y+=6});
+ pdfFirma(doc,{nombre:'Consolidado de todas las empresas',responsable:' ',cargo:'Coordinador(a) responsable del PESV'},y);
+ const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Inspecta PESV · Página ${i} de ${n}`,W-10,H-7,{align:'right'})}
+ saveFile(`Panorama_PESV_todas_las_empresas_${TODAY}.pdf`,doc.output('blob'));
+}
+
+/* ---------- alertas ---------- */
+function vAlertas(){
+ const e=E(),a=e.alertas,list=alertsFor(e);
+ const sample=list.find(x=>x.ins);
+ const msg=sample?`🚨 ${e.nombre}\nInspección DESFAVORABLE\nVehículo: ${sample.t.split(' · ')[0]}\n${sample.when}\nÍtems: ${sample.d}\nEl vehículo no debe operar hasta corregir.`:`✅ ${e.nombre}\nSin novedades críticas recientes.`;
+ const chipList=(k,ph,type)=>`<div class="chips" style="margin:10px 0">${a[k].map((x,i)=>`<span class="tag">${esc(x)}<button type="button" data-rm="${k}:${i}" aria-label="Quitar ${esc(x)}">×</button></span>`).join('')||'<span class="mut small">Sin destinatarios</span>'}</div>
+ <div class="row" style="flex-wrap:nowrap"><input id="add_${k}" type="${type}" placeholder="${ph}" style="flex:1"><button class="btn" data-add="${k}">Agregar</button></div>`;
+ return `<div class="grid g2">
+ <div class="card"><h2>Quién recibe las alertas</h2><p class="mut small">Agrega todos los correos y números que necesites. Cada empresa tiene su propia lista.</p>
+  <h3 style="margin-top:16px">Correos electrónicos (${a.emails.length})</h3>${chipList('emails','correo@empresa.com','email')}
+  <h3 style="margin-top:22px">Números de WhatsApp (${a.wa.length})</h3>${chipList('wa','+57 300 123 4567','tel')}</div>
+ <div class="card"><h2>Cuándo avisar</h2>
+  <label class="sw"><span>Un ítem crítico no cumple (inspección desfavorable)</span><input type="checkbox" data-rule="critico" ${a.critico?'checked':''}></label>
+  <label class="sw"><span>Cualquier ítem no cumple, aunque no sea crítico</span><input type="checkbox" data-rule="cualquier" ${a.cualquier?'checked':''}></label>
+  <label class="sw"><span>SOAT, técnico-mecánica, pólizas o licencia por vencer</span><input type="checkbox" data-rule="docs" ${a.docs?'checked':''}></label>
+  <label class="sw"><span>Días de anticipación para documentos</span><input type="number" min="1" max="120" data-rulev="diasDoc" value="${a.diasDoc}" style="width:90px"></label>
+  <label class="sw"><span>Comparendos sin resolver</span><input type="checkbox" data-rule="multas" ${a.multas?'checked':''}></label>
+  <label class="sw"><span>Vehículo sin inspección después de la hora límite</span><input type="checkbox" data-rule="sinInsp" ${a.sinInsp?'checked':''}></label>
+  <label class="sw"><span>Hora límite diaria</span><input type="time" data-rulev="hora" value="${esc(a.hora)}" style="width:130px"></label>
+  <label class="sw"><span>Informe semanal en PDF por correo: inspecciones y documentos (lunes 7:00)</span><input type="checkbox" data-rule="semanal" ${a.semanal?'checked':''}></label></div>
+ </div>
+ <div class="grid g2 sec" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))">
+ <div class="card"><h2>Alertas recientes (${list.length})</h2>${list.slice(0,30).map(x=>`<div class="al"><span class="s" style="background:${sevC(x.sev)}"></span><div class="sp"><div class="small mut">${esc(x.tipo)}${x.when?' · '+esc(x.when):''}</div><b>${esc(x.t)}</b><p>${esc(x.d)}</p>${x.ins?`<p class="small">Aviso a ${a.emails.length} correo(s) y ${a.wa.length} WhatsApp · <a href="#" data-ver="${esc(x.ins)}">ver inspección</a></p>`:''}</div></div>`).join('')||'<p class="empty">Sin alertas. Todo en orden.</p>'}</div>
+ <div class="card"><h2>Así se ve el mensaje</h2><p class="mut small">Vista previa del WhatsApp que recibe cada número de la lista.</p><div class="wa">${esc(msg)}</div>${(()=>{const dd=list.find(x=>/Documento|Licencia|Comparendos/.test(x.tipo));return dd?`<div class="wa" style="margin-top:10px">${esc(`📄 ${e.nombre}\n${dd.tipo}\n${dd.t}\n${dd.d}\nPor favor gestionar a tiempo.`)}</div>`:''})()}
+ <p class="note-demo">En el prototipo los avisos se muestran aquí. En la versión final se envían solos por correo y por WhatsApp Business.</p></div></div>`;
+}
+
+/* ---------- perfil y marca ---------- */
+function vPerfil(){
+ const e=E();
+ const F=[['nombre','Nombre o razón social'],['nit','NIT'],['direccion','Dirección'],['ciudad','Ciudad'],['telefono','Teléfono'],['correo','Correo de contacto'],['responsable','Coordinador responsable del PESV (firma los informes)'],['cargo','Cargo de quien firma']];
+ const PAL=['#d6334a','#1f6fd6','#0e8a6a','#f28c28','#6b3fa0','#14161a','#c9a227','#0aa1c9'];
+ return `<div class="grid g2">
+ <form class="card grid" id="perfilF" style="gap:14px"><h2>Datos de la empresa</h2>
+  ${F.map(([k,n])=>`<label>${n}<input id="p_${k}" value="${esc(e[k]||'')}"></label>`).join('')}
+  <label>Forma de diligenciar<select id="p_modo">${[['digital','Digital (app del conductor)'],['papel','Papel (un supervisor lo registra)'],['mixto','Mixto']].map(([k,n])=>`<option value="${k}" ${e.modo===k?'selected':''}>${n}</option>`).join('')}</select></label>
+  <div><div class="mut small" style="margin-bottom:6px">Tipos de vehículo de esta empresa</div><div class="chips">${Object.entries(TIPOS).map(([k,n])=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" class="p_tipo" value="${k}" ${e.tipos.includes(k)?'checked':''}>${n}</label>`).join('')}</div></div>
+  <button class="btn pri" style="justify-self:start">Guardar cambios</button></form>
+ <div class="grid" style="gap:16px;align-content:start">
+  <div class="card"><h2>Imagen de marca</h2><p class="mut small">El logo y el color se aplican en la app del conductor, en el tablero y en todos los PDF.</p>
+   <div class="row" style="margin:14px 0">${logo(e,'big')}<label class="btn" style="display:inline-flex">Subir logo<input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none"></label>${okLogo(e.logo)?'<button class="btn ghost" data-act="rmLogo">Quitar logo</button>':''}</div>
+   <div class="row"><input type="color" id="p_color" value="${okColor(e.color)}" aria-label="Color de marca">${PAL.map(c=>`<button class="chip" data-color="${c}" style="background:${c};width:34px;border-color:${c}" aria-label="Color ${c}"></button>`).join('')}</div></div>
+  <div class="card"><h2>Firma de los informes</h2><p class="mut small">Todos los informes PDF terminan con la firma de ${esc(firmaNom(e))}, ${esc(firmaCargo(e))}. Cambia el nombre y el cargo en los datos de la empresa.</p>
+   <div class="firmaBox">${okLogo(e.firma)?`<img src="${e.firma}" alt="Firma del coordinador PESV">`:'<span class="mut small">Sin firma: el PDF deja la línea para firmar a mano.</span>'}</div>
+   <div class="row"><button class="btn" data-act="drawFirma">Dibujar firma</button><label class="btn" style="display:inline-flex">Subir imagen<input type="file" id="firmaIn" accept="image/png,image/jpeg,image/webp" style="display:none"></label>${okLogo(e.firma)?'<button class="btn ghost" data-act="rmFirma">Quitar firma</button>':''}</div></div>
+  <div class="card"><h3 style="margin-bottom:10px">Vista previa del encabezado del PDF</h3><div class="pdfprev"><div class="h">${logo(e)}<div><b>${esc(e.nombre)}</b><div style="opacity:.85">NIT ${esc(e.nit)} · ${esc(e.ciudad)} · ${esc(e.telefono)}</div></div></div><div class="t"><b>Inspección preoperacional</b><br>Vehículo ABC123 · ${fmtD(TODAY)}</div></div></div>
+  <div class="card"><h2>Si la empresa se retira</h2><p class="mut small">Sus datos son de ella. Descarga todo el histórico en Excel para entregárselo, o pásale la administración de este espacio a una persona de la empresa para que siga usándolo.</p>
+   <button class="btn" data-act="xlsHist">Descargar histórico completo (Excel)</button></div>
+ </div></div>`;
+}
+function fileToLogo(file){return new Promise((ok,ko)=>{const img=new Image();img.onload=()=>{const s=320,r=Math.min(1,s/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*r));c.height=Math.max(1,Math.round(img.height*r));c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok({src:c.toDataURL('image/png'),w:c.width,h:c.height})};img.onerror=()=>ko();img.src=URL.createObjectURL(file)})}
+
+function newEmp(){
+ openDlg(`<h2>Nueva empresa</h2><p class="mut small" style="margin:0">Se crea un espacio independiente: sus propios vehículos, conductores, alertas e informes.</p>
+ <label>Nombre o razón social<input id="nNom" required></label>
+ <div class="f2"><label>NIT<input id="nNit"></label><label>Ciudad<input id="nCiu"></label></div>
+ <div class="row"><label style="flex:1">Color de marca<input type="color" id="nCol" value="#0e8a6a"></label><label style="flex:2">Forma de diligenciar<select id="nModo"><option value="digital">Digital</option><option value="papel">Papel</option><option value="mixto">Mixto</option></select></label></div>
+ <div><div class="mut small" style="margin-bottom:6px">Tipos de vehículo</div><div class="chips">${Object.entries(TIPOS).map(([k,n])=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" class="nTipo" value="${k}">${n}</label>`).join('')}</div></div>
+ <div class="row"><span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Crear empresa</button></div>`,()=>{
+  const nombre=$('#nNom').value.trim();if(!nombre)return false;
+  const id=(nombre.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'empresa')+'-'+Math.random().toString(36).slice(2,6);
+  const tipos=[...document.querySelectorAll('.nTipo:checked')].map(x=>x.value);
+  const e={id,nombre,nit:$('#nNit').value.trim(),ciudad:$('#nCiu').value.trim(),direccion:'',telefono:'',correo:'',responsable:'',color:$('#nCol').value,modo:$('#nModo').value,tipos:tipos.length?tipos:['particular'],alertas:ALERT0(),vehiculos:[],conductores:[],verif:VERIF0()};
+  S.emp=id;saveEmp(e);go('vehiculos');toast('Empresa creada. Ahora agrega sus vehículos.');
+ });
+}
+
+/* ---------- formulario del conductor / registro de papel ---------- */
+function newDraft(origen){const now=new Date();return{emp:S.emp,origen,veh:'',cond:'',km:'',res:{},notes:{},obs:'',firma:null,dia:TODAY,hora:`${pad(now.getHours())}:${pad(now.getMinutes())}`,registra:'',fotos:0}}
+function vForm(){
+ const e=E(),d=S.draft,papel=d.origen==='papel';
+ if(S.done&&S.done.emp===e.id&&!papel)return vDone();
+ const vs=e.vehiculos.filter(v=>v.activo!==false),v=vs.find(x=>x.id===d.veh);
+ const secs=v?(CHECK[v.tipo]||CHECK.particular):[];const total=secs.reduce((a,s)=>a+s.items.length,0);const resp=v?Object.keys(d.res).filter(k=>itemsOf(v.tipo).some(i=>i.id===k)).length:0;
+ return `<div class="drv">
+ ${papel?`<div class="card" style="margin-bottom:16px"><h2>Registrar formato en papel</h2><p class="mut small" style="margin:6px 0 0">Para empresas que siguen en papel: el supervisor pasa aquí el formato diligenciado y queda en las mismas estadísticas.</p></div>`:
+ `<div class="dhead">${logo(e,'big')}<div><div class="small" style="opacity:.85">Inspección preoperacional diaria</div><h2 style="font-size:22px">${esc(e.nombre)}</h2></div></div>`}
+ <div class="step"><h3><em>1</em>Vehículo</h3>${vs.length?`<div class="vgrid">${vs.map(x=>`<button class="vbtn ${d.veh===x.id?'on':''}" data-veh="${esc(x.id)}"><span class="pl" style="justify-self:start">${esc(x.placa)}</span><small>${esc(TIPOS[x.tipo])}<br>${esc(x.desc)}</small></button>`).join('')}</div>`:'<p class="mut">Esta empresa aún no tiene vehículos registrados.</p>'}</div>
+ ${v?`<div class="step"><h3><em>2</em>Datos del recorrido</h3><div class="f2">
+  <label>Nombre completo del conductor<input id="dNom" autocomplete="off" autocapitalize="words" value="${esc(d.cond)}" placeholder="Nombres y apellidos"></label>
+  <label>Número de documento<input id="dCed" inputmode="numeric" autocomplete="off" value="${esc(d.ced||'')}" placeholder="Cédula sin puntos"></label>
+  <label>Kilometraje actual<input id="dKm" type="number" inputmode="numeric" min="0" value="${esc(d.km)}"></label>
+  ${papel?`<label>Fecha del formato<input id="dDia" type="date" max="${TODAY}" value="${esc(d.dia)}"></label><label>Hora<input id="dHora" type="time" value="${esc(d.hora)}"></label><label>Registrado por<input id="dReg" value="${esc(d.registra)}" placeholder="Nombre del supervisor"></label>`:''}
+ </div></div>
+ <div class="step"><h3><em>3</em>Lista de chequeo · ${esc(TIPOS[v.tipo])}</h3>
+  <div class="row small mut"><span class="sp" id="progT">${resp} de ${total} ítems respondidos</span><button class="btn sm" data-allc="*">Todo cumple</button></div><div class="prog"><i id="progB" style="width:${pct(resp,total)}%"></i></div>
+  ${secs.map((s,si)=>`<div class="secbar"><h3>${esc(s.sec)}</h3><button class="btn sm ghost" data-allc="${si}">Sección cumple</button></div>${s.items.map(i=>{const r=d.res[i.id];return `<div class="it ${r==='NC'?'nc':''}" id="it_${i.id}"><div class="q"><span>${esc(i.t)}${i.crit?'<span class="crit">Crítico</span>':''}</span><div class="tri">${['C','NC','NA'].map(k=>`<button type="button" class="${k} ${r===k?'on':''}" data-r="${i.id}:${k}">${k==='C'?(i.lab?.[0]||'Cumple'):k==='NC'?(i.lab?.[1]||'No'):'N/A'}</button>`).join('')}</div></div><input class="note" data-note="${i.id}" placeholder="¿Qué encontraste?" value="${esc(d.notes[i.id]||'')}"></div>`}).join('')}`).join('')}
+ </div>
+ <div class="step"><h3><em>4</em>Observaciones y fotos</h3><textarea id="dObs" placeholder="Observaciones generales (opcional)">${esc(d.obs)}</textarea>
+  <label class="btn" style="margin-top:10px;display:inline-flex">Adjuntar fotos<input type="file" id="dFotos" accept="image/*" multiple style="display:none"></label><div class="thumbs" id="thumbs"></div>
+  <p class="mut small" style="margin:8px 0 0">Hasta 6 fotos. Se reducen de tamaño antes de enviarlas.</p></div>
+ <div class="step"><h3><em>5</em>${papel?'Firma (opcional, el original queda en físico)':'Firma del conductor'}</h3><canvas class="sig" id="sig"></canvas><div class="row" style="margin-top:8px"><span class="sp mut small">Firma con el dedo o el mouse</span><button class="btn sm ghost" data-act="sigClr">Borrar firma</button></div></div>
+ <div class="step row"><span class="sp"></span><button class="btn pri" data-act="enviar" style="min-height:52px;padding:0 28px;font-size:16px">${papel?'Registrar inspección':'Enviar inspección'}</button></div>`:''}
+ ${papel||MODE==='drv'?'':`<p class="note-demo" style="text-align:center;margin-top:30px">Vista previa del formulario. Los conductores entran con el enlace o el QR de la empresa.</p>`}
+ </div>`;
+}
+function vDone(){
+ const r=S.ins.find(x=>x.id===S.done.id)||evalIns(S.done),e=E(),a=e.alertas;
+ const bad=r._est==='Desfavorable',nov=r._est==='Con novedad';
+ const sends=bad&&a.critico||((bad||nov)&&a.cualquier);
+ return `<div class="drv"><div class="dhead">${logo(e,'big')}<div><div class="small" style="opacity:.85">Inspección preoperacional diaria</div><h2 style="font-size:22px">${esc(e.nombre)}</h2></div></div>
+ <div class="card result"><div class="ic" style="background:${bad?'var(--bad)':nov?'var(--warn)':'var(--ok)'};color:#fff">${bad?'!':'✓'}</div>
+ <h1 style="font-size:32px">${bad?'Inspección desfavorable':nov?'Inspección con novedades':'Inspección favorable'}</h1>
+ <p class="mut">${esc(r.placa)} · ${fmtD(r.dia)} ${esc(r.hora)} · ${esc(r.cond)}${r.ced?' · CC '+esc(fmtCed(r.ced)):''}</p>
+ ${bad?`<div class="stop"><b>Este vehículo no debe salir a operar</b> hasta corregir:<ul>${r._crit.map(i=>`<li>${esc(i.t)}</li>`).join('')}</ul></div>`:nov?`<div class="stop" style="border-color:var(--warn);background:#fdf6e8">Puedes operar, reporta para mantenimiento: ${esc(r._nc.map(i=>i.t).join(', '))}</div>`:''}
+ ${sends&&MODE==='drv'?'<div class="stop" style="border-color:var(--line);background:var(--pan2)">Se envió un aviso automático al responsable del PESV.</div>':''}${sends&&MODE!=='drv'?`<div class="stop" style="border-color:var(--line);background:var(--pan2)"><b>Alerta automática</b> para ${a.emails.length} correo(s) y ${a.wa.length} número(s) de WhatsApp:<div class="chips" style="margin-top:8px">${[...a.emails,...a.wa].map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><p class="note-demo">En el prototipo el envío se simula. En la versión final sale en segundos.</p></div>`:''}
+ <div class="row" style="justify-content:center;margin-top:20px"><button class="btn" data-pdf="${esc(r.id)}">Descargar mi formato en PDF</button><button class="btn pri" data-act="otra">Nueva inspección</button></div></div></div>`;
+}
+let sigCtx=null;
+function initSig(){
+ const c=$('#sig');if(!c)return;const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#14161a';sigCtx=g;
+ if(okLogo(S.draft.firma)){const im=new Image();im.onload=()=>g.drawImage(im,0,0,w,h);im.src=S.draft.firma}
+ let on=false;const P=ev=>{const b=c.getBoundingClientRect();return[ev.clientX-b.left,ev.clientY-b.top]};
+ c.onpointerdown=ev=>{on=true;c.setPointerCapture(ev.pointerId);const[x,y]=P(ev);g.beginPath();g.moveTo(x,y)};
+ c.onpointermove=ev=>{if(!on)return;const[x,y]=P(ev);g.lineTo(x,y);g.stroke()};
+ c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;const o=document.createElement('canvas');o.width=420;o.height=Math.round(420*h/w);o.getContext('2d').drawImage(c,0,0,o.width,o.height);S.draft.firma=o.toDataURL('image/png')};
+}
+function updProg(){const v=E().vehiculos.find(x=>x.id===S.draft.veh);if(!v)return;const its=itemsOf(v.tipo),n=its.filter(i=>S.draft.res[i.id]).length;const t=$('#progT'),b=$('#progB');if(t)t.textContent=`${n} de ${its.length} ítems respondidos`;if(b)b.style.width=pct(n,its.length)+'%'}
+function setRes(id,k){S.draft.res[id]=k;const el=document.getElementById('it_'+id);if(el){el.classList.toggle('nc',k==='NC');el.querySelectorAll('.tri button').forEach(b=>b.classList.toggle('on',b.dataset.r===id+':'+k))}}
+function enviar(){
+ const e=E(),d=S.draft,v=e.vehiculos.find(x=>x.id===d.veh);
+ if(!v)return toast('Selecciona el vehículo');
+ const nom=titleCase(d.cond),ced=String(d.ced||'').replace(/\D/g,'');
+ if(nom.split(' ').length<2)return toast('Escribe tu nombre completo (nombres y apellidos)');
+ if(ced.length<5||ced.length>12)return toast('Escribe tu número de documento completo');
+ if(d.km===''||isNaN(+d.km))return toast('Escribe el kilometraje');
+ const its=itemsOf(v.tipo),miss=its.filter(i=>!d.res[i.id]);
+ if(miss.length){toast(`Faltan ${miss.length} ítems por responder`);document.getElementById('it_'+miss[0].id)?.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(d.origen==='app'&&!d.firma)return toast('Falta la firma del conductor');
+ const now=new Date();
+ const res={},notes={};its.forEach(i=>{res[i.id]=d.res[i.id];if(d.res[i.id]==='NC'&&d.notes[i.id])notes[i.id]=String(d.notes[i.id]).slice(0,300)});
+ const r={id:uid(),emp:e.id,veh:v.id,placa:v.placa,tipo:v.tipo,cond:nom,ced,dia:d.origen==='papel'?d.dia:TODAY,hora:d.origen==='papel'?d.hora:`${pad(now.getHours())}:${pad(now.getMinutes())}`,km:+d.km,origen:d.origen,res,notes,obs:String(d.obs||'').slice(0,1000),firma:d.firma,registra:d.origen==='papel'?String(d.registra||'').slice(0,80):'',creado:now.toISOString()};
+ if(MODE==='drv'){enviarNube(r);return}
+ S.draft=newDraft(d.origen);
+ if(d.origen==='papel'){const fl=S.draftFiles||[];S.draftFiles=[];subirFotos(r,fl,tokens[e.id]).then(()=>saveIns(r));evalIns(r);toast(`Formato de ${r.placa} registrado: ${r._est.toLowerCase()}`);go('inspecciones')}
+ else{S.done=r;saveIns(r);window.scrollTo(0,0)}
+}
+
+/* ---------- diálogos ---------- */
+let dlgOk=null;
+function openDlg(html,onOk){$('#dlgf').innerHTML=html;dlgOk=onOk||null;$('#dlg').showModal()}
+$('#dlgf').addEventListener('submit',ev=>{ev.preventDefault();const sub=ev.submitter;if(sub&&sub.value==='close'){$('#dlg').close();return}if(dlgOk&&dlgOk(sub&&sub.value)===false)return;$('#dlg').close()});
+
+/* ---------- exportación ---------- */
+async function saveFile(filename,data){
+ const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Listo: '+filename);
+}
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'').slice(0,40);
+const libs=k=>{if(k==='pdf'&&!(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable)){toast('Cargando el generador de PDF, intenta en un momento');return false}if(k==='xls'&&!window.XLSX){toast('Cargando el generador de Excel, intenta en un momento');return false}return true};
+const logoCache={};
+function logoPng(e){
+ if(okLogo(e.logo))return{src:e.logo,w:e.logoW||1,h:e.logoH||1};
+ const k=e.nombre+e.color;if(logoCache[k])return logoCache[k];
+ const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,160,160);g.fillStyle=okColor(e.color);g.font='700 70px Inter, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ini(e.nombre),80,86);
+ return logoCache[k]={src:c.toDataURL('image/png'),w:1,h:1};
+}
+function pdfHead(doc,e,title,sub){
+ const W=doc.internal.pageSize.getWidth(),[r,g,b]=hex2rgb(e.color),ink=inkOn(e.color)==='#ffffff'?255:26;
+ doc.setFillColor(r,g,b);doc.rect(0,0,W,30,'F');
+ doc.setFillColor(255,255,255);doc.roundedRect(10,5,20,20,3,3,'F');
+ const L=logoPng(e),s=Math.min(18/L.w,18/L.h);try{doc.addImage(L.src,'PNG',11+(18-L.w*s)/2,6+(18-L.h*s)/2,L.w*s,L.h*s)}catch(x){}
+ doc.setTextColor(ink);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(String(e.nombre),35,13);
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text([`NIT ${e.nit||''} · ${e.direccion||''} · ${e.ciudad||''}`,`Tel. ${e.telefono||''} · ${e.correo||''}`],35,18.5);
+ doc.setTextColor(26);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(title,10,42);
+ doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(90);doc.text(sub,10,48);doc.setTextColor(26);
+ return 54;
+}
+function pdfFoot(doc,e){
+ const n=doc.internal.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(220);doc.line(10,H-12,W-10,H-12);doc.setFontSize(8);doc.setTextColor(120);doc.text(`${e.nombre} · Plan Estratégico de Seguridad Vial · Generado el ${fmtD(TODAY)} con Inspecta PESV`,10,H-7);doc.text(`Página ${i} de ${n}`,W-10,H-7,{align:'right'})}
+}
+const firmaNom=e=>e.responsable||'Coordinador(a) responsable del PESV',firmaCargo=e=>e.cargo||'Responsable del PESV';
+function firmaImg(doc,e,x,yb,mw,mh){if(!okLogo(e.firma))return;const w=e.firmaW||3,h=e.firmaH||1,s=Math.min(mw/w,mh/h);try{doc.addImage(e.firma,/image\/jpeg/.test(e.firma)?'JPEG':'PNG',x,yb-h*s,w*s,h*s)}catch(z){}}
+function pdfFirma(doc,e,y,label){
+ const H=doc.internal.pageSize.getHeight();if(y>H-58){doc.addPage();y=24}y+=6;
+ doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(90);doc.text(label||'Elaboró y aprobó',10,y);doc.setTextColor(26);
+ firmaImg(doc,e,10,y+23,62,19);
+ doc.setDrawColor(120);doc.line(10,y+24,82,y+24);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(String(firmaNom(e)),10,y+29);
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(String(firmaCargo(e)),10,y+33.5);doc.text(String(e.nombre||''),10,y+38);return y+44}
+function firmaDlg(){
+ openDlg(`<h2>Dibujar firma</h2><p class="mut small" style="margin:0">Firma con el dedo o el mouse. Sale en todos los informes PDF de ${esc(E().nombre)}.</p>
+ <canvas class="sig" id="fSig" style="height:200px"></canvas>
+ <div class="row"><button class="btn ghost" value="clr" formnovalidate>Borrar</button><span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar firma</button></div>`,sub=>{
+  const c=$('#fSig');if(sub==='clr'){c._g.clearRect(0,0,c.width,c.height);c._drawn=false;return false}
+  if(!c._drawn){toast('Dibuja la firma primero');return false}
+  const o=document.createElement('canvas');o.width=600;o.height=Math.round(600*c.clientHeight/c.clientWidth);o.getContext('2d').drawImage(c,0,0,o.width,o.height);
+  const n=clone(E());n.firma=o.toDataURL('image/png');n.firmaW=o.width;n.firmaH=o.height;saveEmp(n);toast('Firma guardada')});
+ const c=$('#fSig'),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.lineWidth=2.6;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#1a2a6c';c._g={clearRect:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.restore()}};
+ let on=false;const P=ev=>{const b=c.getBoundingClientRect();return[ev.clientX-b.left,ev.clientY-b.top]};
+ c.onpointerdown=ev=>{on=true;c.setPointerCapture(ev.pointerId);const[x,y]=P(ev);g.beginPath();g.moveTo(x,y)};
+ c.onpointermove=ev=>{if(!on)return;const[x,y]=P(ev);g.lineTo(x,y);g.stroke();c._drawn=true};
+ c.onpointerup=c.onpointercancel=()=>{on=false};
+}
+const linesOf=t=>String(t||'').split('\n').map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
+const consKey=()=>['cons',S.emp,S.f.desde,S.f.hasta,S.f.veh||'',S.f.cond||''].join('|');
+function consAnalisis(e,list,f){
+ const A=[],Rc=[],n=list.length;
+ if(!n)return{A:['No hay inspecciones registradas con los filtros seleccionados.'],Rc:['Verificar con los conductores y supervisores que la inspección diaria se esté diligenciando.']};
+ const ct=k=>list.filter(r=>r._est===k).length,fav=ct('Favorable'),nov=ct('Con novedad'),des=ct('Desfavorable');
+ A.push(`Entre el ${fmtD(f.desde)} y el ${fmtD(f.hasta)} se registraron ${n} inspecciones preoperacionales: ${pctf(fav,n)}% favorables, ${pctf(nov,n)}% con novedad y ${pctf(des,n)}% desfavorables por un ítem crítico.`);
+ const cu=cumplimiento(e,list,f.desde,f.hasta);
+ if(cu&&cu.tot){A.push(`El cumplimiento de la inspección diaria fue de ${cu.pct}% (${cu.hechas} de ${cu.tot} vehículo-día). ${cu.pct>=95?'Es un nivel adecuado.':cu.pct>=85?'Hubo días sin inspección que conviene revisar.':'Es bajo: hubo vehículos que pudieron operar sin inspección registrada.'}`);if(cu.pct<90)Rc.push('Reforzar el diligenciamiento diario de la inspección antes de iniciar la operación y revisar con los responsables los días sin registro.')}
+ const span=diff(f.desde,f.hasta);if(span>=13){const mid=addDays(f.desde,Math.floor(span/2)),a=list.filter(r=>r.dia<=mid),b=list.filter(r=>r.dia>mid);
+  if(a.length>=5&&b.length>=5){const pa=pctf(a.filter(r=>r._est==='Favorable').length,a.length),pb=pctf(b.filter(r=>r._est==='Favorable').length,b.length),x=Math.round((pb-pa)*10)/10;
+   A.push(Math.abs(x)<2?`El porcentaje de inspecciones favorables se mantuvo estable entre la primera y la segunda mitad del periodo (${pa}% y ${pb}%).`:`Entre la primera y la segunda mitad del periodo, las inspecciones favorables ${x>0?'mejoraron':'bajaron'} de ${pa}% a ${pb}%.`);
+   if(x<=-2)Rc.push('Revisar con los conductores y con mantenimiento las causas del aumento de novedades en la parte final del periodo.')}}
+ const fails={};list.forEach(r=>r._nc.forEach(i=>{fails[i.t]=fails[i.t]||{n:0,crit:i.crit};fails[i.t].n++}));
+ const top=Object.entries(fails).sort((a,b)=>b[1].n-a[1].n);
+ if(top.length){A.push(`Las fallas más frecuentes fueron: ${top.slice(0,3).map(([t,o])=>`${t.toLowerCase()} (${o.n})`).join(', ')}.`);
+  const cr=top.filter(([,o])=>o.crit),crn=cr.reduce((a,[,o])=>a+o.n,0);
+  if(crn){A.push(`Se reportaron ${crn} falla(s) en ítems críticos, que impiden la operación del vehículo hasta corregirlas.`);Rc.push(`Programar mantenimiento correctivo y verificar el cierre de las fallas críticas, en especial: ${cr.slice(0,3).map(([t])=>t.toLowerCase()).join(', ')}.`)}
+  else Rc.push('Atender en el mantenimiento preventivo las novedades no críticas reportadas, antes de que se vuelvan críticas.')}
+ else A.push('No se reportaron fallas en ninguna inspección del periodo.');
+ if(!f.veh){const gv=groupBy(list.filter(r=>r._est==='Desfavorable'),'placa');if(gv.length){A.push(`Vehículos con más inspecciones desfavorables: ${gv.slice(0,3).map(([p,l])=>`${p} (${l.length})`).join(', ')}.`);Rc.push(`Hacer una revisión técnica a fondo del vehículo ${gv[0][0]} y confirmar que no operó con fallas críticas abiertas.`)}
+  const sin=e.vehiculos.filter(v=>v.activo!==false&&!list.some(r=>r.veh===v.id));if(sin.length){A.push(`Vehículos sin ninguna inspección en el periodo: ${sin.map(v=>v.placa).join(', ')}.`);Rc.push('Confirmar si esos vehículos estuvieron fuera de servicio; si operaron, corregir la falta de inspección con sus conductores.')}}
+ if(!f.cond){const gc=groupBy(list,r=>r.ced||r.cond),nom=k=>(list.find(r=>(r.ced||r.cond)===k)||{}).cond||k;A.push(`${gc.length} conductor(es) diligenciaron inspecciones en el periodo.`);
+  const gd=groupBy(list.filter(r=>r._est==='Desfavorable'),r=>r.ced||r.cond);if(gd.length)A.push(`Conductores con más inspecciones desfavorables: ${gd.slice(0,3).map(([k,l])=>`${nom(k)} (${l.length})`).join(', ')}.`);
+  const cero=gc.filter(([,l])=>l.length>=10&&!l.some(r=>r._nc.length));if(cero.length){A.push(`${cero.length===1?nom(cero[0][0])+' registró':cero.slice(0,4).map(([k])=>nom(k)).join(', ')+' registraron'} 10 o más inspecciones sin reportar ninguna novedad.`);Rc.push('Hacer verificaciones aleatorias en campo a los conductores que nunca reportan novedades, para confirmar que la revisión sea real.')}}
+ const hl=e.alertas&&e.alertas.hora;if(hl){const t=list.filter(r=>r.hora>hl).length;if(t){A.push(`${t} inspección(es) (${pctf(t,n)}%) se registraron después de la hora límite de las ${hl}.`);if(pctf(t,n)>=10)Rc.push(`Recordar a los conductores que la inspección se hace antes de iniciar la operación, a más tardar a las ${hl}.`)}}
+ const pap=list.filter(r=>r.origen==='papel').length;if(pap)A.push(`${pap} inspección(es) (${pctf(pap,n)}%) se diligenciaron en papel y fueron digitalizadas por un supervisor.`);
+ if(!Rc.length)Rc.push('Mantener las prácticas actuales y el seguimiento periódico de las inspecciones.');
+ return{A,Rc};
+}
+function consFinal(e,list,f){const ed=S.rpEd[consKey()];if(ed)return{A:linesOf(ed.A),Rc:linesOf(ed.Rc),N:String(ed.N||'').trim(),ed:true};return{...consAnalisis(e,list,f),N:'',ed:false}}
+function consDlg(){
+ const e=E(),f=S.f,list=filtered(e.id),F=consFinal(e,list,f),bul=a=>esc(a.map(x=>'• '+x).join('\n'));
+ openDlg(`<div class="row"><h2 class="sp">PDF consolidado</h2><span class="b ${F.ed?'b-w':'b-n'}" id="ciBadge">${F.ed?'Editado por ti':'Automático'}</span></div>
+ <p class="mut small" style="margin:0">${list.length} inspecciones del ${fmtD(f.desde)} al ${fmtD(f.hasta)}. Este análisis va al final del PDF, antes de la firma de ${esc(firmaNom(e))}. Puedes cambiar, borrar o agregar texto: cada línea sale como un punto.</p>
+ <label>Análisis de resultados<textarea id="ciA" style="min-height:220px">${bul(F.A)}</textarea></label>
+ <label>Recomendaciones<textarea id="ciRc" style="min-height:120px">${bul(F.Rc)}</textarea></label>
+ <label>Observaciones del responsable PESV (opcional)<textarea id="ciN" rows="3" placeholder="Conclusiones, compromisos, plan de acción…">${esc(F.N)}</textarea></label>
+ <div class="row">${F.ed?'<button class="btn ghost" value="reset" formnovalidate>Volver al automático</button>':''}<span class="sp"></span><button class="btn" value="close" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Descargar PDF</button></div>`,sub=>{
+  if(sub==='reset'){delete S.rpEd[consKey()];saveRpEd();toast('Análisis automático restaurado');setTimeout(consDlg,0);return}
+  exportPdfCons()});
+}
+const estCol=s=>s==='Favorable'?[14,138,106]:s==='Con novedad'?[201,132,20]:[200,40,60];
+function pdfIns(doc,r,first){
+ const e=S.emps[r.emp];if(!first)doc.addPage();
+ let y=pdfHead(doc,e,'Inspección preoperacional',`Formato diligenciado ${r.origen==='papel'?'en papel y registrado en el sistema':'en la app'} · ${fmtD(r.dia)} ${r.hora}`);
+ const v=e.vehiculos.find(x=>x.id===r.veh);
+ doc.autoTable({startY:y,theme:'plain',styles:{fontSize:9,cellPadding:1.6},columnStyles:{0:{fontStyle:'bold',cellWidth:32},2:{fontStyle:'bold',cellWidth:32}},
+  body:[['Vehículo',`${r.placa}${v?' · '+v.desc:''}`,'Tipo',TIPOS[r.tipo]||r.tipo],['Conductor',r.cond+(r.ced?' · CC '+fmtCed(r.ced):''),'Kilometraje',Number(r.km||0).toLocaleString('es-CO')+' km'],['Fecha y hora',`${fmtD(r.dia)} ${r.hora}`,'Resultado',r._est]],
+  didParseCell:d=>{if(d.row.index===2&&d.column.index===3){d.cell.styles.textColor=estCol(r._est);d.cell.styles.fontStyle='bold'}}});
+ const [cr,cg,cb]=hex2rgb(e.color);
+ const body=itemsOf(r.tipo).map(i=>[i.sec,i.t+(i.crit?' (crítico)':''),labOf(i,r.res?.[i.id]),r.notes?.[i.id]||'']);
+ doc.autoTable({startY:doc.lastAutoTable.finalY+4,head:[['Sección','Ítem','Resultado','Observación']],body,styles:{fontSize:8.5,cellPadding:1.8},headStyles:{fillColor:[cr,cg,cb],textColor:inkOn(e.color)==='#ffffff'?255:26},columnStyles:{0:{cellWidth:34},2:{cellWidth:22,fontStyle:'bold'}},
+  didParseCell:d=>{if(d.section==='body'&&d.column.index===2){d.cell.styles.textColor=NEG.has(d.cell.raw)?[200,40,60]:['Cumple','Vigente','Al día'].includes(d.cell.raw)?[14,138,106]:[120,120,120]}}});
+ y=doc.lastAutoTable.finalY+6;const H=doc.internal.pageSize.getHeight();
+ if(y>H-60){doc.addPage();y=20}
+ if(r.obs){doc.setFontSize(9);doc.setFont('helvetica','bold');doc.text('Observaciones',10,y);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(r.obs,190);doc.text(t,10,y+5);y+=8+t.length*4}
+ if(okLogo(r.firma)){try{doc.addImage(r.firma,'PNG',10,y,60,24)}catch(x){}}
+ firmaImg(doc,e,120,y+25,62,22);
+ doc.setDrawColor(150);doc.line(10,y+26,80,y+26);doc.line(120,y+26,190,y+26);doc.setFontSize(8.5);doc.text(r.origen==='papel'?'Firma en formato físico':'Firma del conductor',10,y+30);doc.text(`Revisó: ${firmaNom(e)}`,120,y+30);doc.text(String(firmaCargo(e)),120,y+34.5);
+ if(r.registra)doc.text(`Registrado por: ${r.registra}`,10,y+35);
+}
+function exportPdfIns(ids){
+ if(!libs('pdf'))return;const rs=ids.map(id=>S.ins.find(x=>x.id===id)).filter(Boolean);if(!rs.length)return;
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});rs.forEach((r,i)=>pdfIns(doc,r,i===0));pdfFoot(doc,S.emps[rs[0].emp]);
+ saveFile(rs.length===1?`Inspeccion_${rs[0].placa}_${rs[0].dia}.pdf`:`Inspecciones_${slug(S.emps[rs[0].emp].nombre)}_${rs.length}.pdf`,doc.output('blob'));
+}
+function exportPdfCons(){
+ if(!libs('pdf'))return;const e=E(),f=S.f,list=filtered(e.id),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+ const vf=f.veh?e.vehiculos.find(v=>v.id===f.veh)?.placa:'';
+ let y=pdfHead(doc,e,'Informe consolidado de inspecciones preoperacionales',`Periodo: ${fmtD(f.desde)} a ${fmtD(f.hasta)}${vf?' · Vehículo '+vf:''}${f.cond?' · Conductor '+(condList(e.id).find(c=>c.k===f.cond)?.nombre||f.cond):''}`);
+ const cu=cumplimiento(e,list,f.desde,f.hasta),fav=list.filter(r=>r._est==='Favorable').length,nov=list.filter(r=>r._est==='Con novedad').length,des=list.filter(r=>r._est==='Desfavorable').length;
+ const K=[[String(list.length),'Inspecciones'],[cu.pct+'%','Cumplimiento'],[pct(fav,list.length)+'%','Favorables'],[String(nov),'Con novedad'],[String(des),'Desfavorables']];
+ const [cr,cg,cb]=hex2rgb(e.color);
+ K.forEach(([n,l],i)=>{const x=10+i*38;doc.setFillColor(246,244,248);doc.roundedRect(x,y,35,20,2,2,'F');doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(i===4?200:26,i===4?40:26,i===4?60:26);doc.text(n,x+4,y+10);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(90);doc.text(l,x+4,y+16)});
+ doc.setTextColor(26);y+=28;
+ const hs={fillColor:[cr,cg,cb],textColor:inkOn(e.color)==='#ffffff'?255:26};
+ doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Resumen por vehículo',10,y);
+ doc.autoTable({startY:y+3,head:[['Placa','Tipo','Inspecciones','% favorables','Novedades','Desfavorables']],headStyles:hs,styles:{fontSize:8.5},
+  body:e.vehiculos.filter(v=>!f.veh||v.id===f.veh).map(v=>{const L=list.filter(r=>r.veh===v.id);return[v.placa,TIPOS[v.tipo],L.length,L.length?pct(L.filter(r=>r._est==='Favorable').length,L.length)+'%':'-',L.reduce((a,r)=>a+r._nc.length,0),L.filter(r=>r._est==='Desfavorable').length]})});
+ const fails={};list.forEach(r=>r._nc.forEach(i=>{fails[i.t]=fails[i.t]||[0,i.crit];fails[i.t][0]++}));
+ const top=Object.entries(fails).sort((a,b)=>b[1][0]-a[1][0]).slice(0,10);
+ y=doc.lastAutoTable.finalY+8;doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Fallas más frecuentes',10,y);
+ doc.autoTable({startY:y+3,head:[['Ítem','Crítico','Veces']],headStyles:hs,styles:{fontSize:8.5},body:top.length?top.map(([t,[n,c]])=>[t,c?'Sí':'No',n]):[['Sin novedades en el periodo','','']]});
+ y=doc.lastAutoTable.finalY+8;doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Detalle de inspecciones',10,y);
+ doc.autoTable({startY:y+3,head:[['Fecha','Hora','Placa','Conductor','Origen','Novedades','Resultado']],headStyles:hs,styles:{fontSize:7.5,cellPadding:1.4},columnStyles:{5:{cellWidth:60}},
+  body:list.map(r=>[fmtD(r.dia),r.hora,r.placa,r.cond,r.origen==='papel'?'Papel':'App',r._nc.map(i=>i.t).join(', '),r._est]),
+  didParseCell:d=>{if(d.section==='body'&&d.column.index===6){d.cell.styles.textColor=estCol(d.cell.raw);d.cell.styles.fontStyle='bold'}}});
+ {const F=consFinal(e,list,f),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();y=doc.lastAutoTable.finalY+10;
+  const hd=t=>{if(y>H-40){doc.addPage();y=20}doc.setFillColor(cr,cg,cb);doc.rect(10,y-4.5,2.5,6,'F');doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(26);doc.text(t,15,y);y+=7;doc.setFontSize(9.5);doc.setFont('helvetica','normal')};
+  const its=a=>{a.forEach(x=>{const L=doc.splitTextToSize('•  '+x,W-24);if(y+L.length*4.6>H-18){doc.addPage();y=20}doc.text(L,13,y);y+=L.length*4.6+1.5});y+=5};
+  if(y>H-60){doc.addPage();y=20}hd('Análisis de resultados');its(F.A);hd('Recomendaciones');its(F.Rc);
+  if(F.N){hd('Observaciones del responsable PESV');const L=doc.splitTextToSize(F.N,W-24);L.forEach(l=>{if(y>H-18){doc.addPage();y=20}doc.text(l,13,y);y+=4.6});y+=4}
+  pdfFirma(doc,e,y)}
+ pdfFoot(doc,e);
+ saveFile(`Informe_${slug(e.nombre)}_${f.desde}_a_${f.hasta}.pdf`,doc.output('blob'));
+}
+function exportDocsPdf(){
+ if(!libs('pdf'))return;const e=E(),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+ let y=pdfHead(doc,e,'Informe de estado documental de vehículos y conductores',`Corte: ${fmtD(TODAY)} · Última revisión registrada en RUNT y SIMIT: ${lastVerif(e)?fmtD(lastVerif(e)):'sin revisar'}`);
+ const [cr,cg,cb]=hex2rgb(e.color),hs={fillColor:[cr,cg,cb],textColor:inkOn(e.color)==='#ffffff'?255:26};
+ const st=f=>{const d=docSt(f,e);return f?`${d.t} (${fmtD(f)})`:'Sin dato'};
+ const col=d=>{const t=String(d.cell.raw);if(t.startsWith('Vencid')||/pendiente/.test(t)){d.cell.styles.textColor=[200,40,60];d.cell.styles.fontStyle='bold'}else if(t.startsWith('Vence en')){d.cell.styles.textColor=[194,124,14];d.cell.styles.fontStyle='bold'}};
+ const sm=docSummary(e);
+ doc.setFontSize(10);doc.text(`Documentos vencidos: ${sm.venc}   ·   Por vencer en ${e.alertas.diasDoc} días: ${sm.prox}   ·   Con comparendos pendientes: ${sm.mul}`,10,y);y+=6;
+ doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Vehículos',10,y);
+ doc.autoTable({startY:y+3,head:[['Placa','Tipo','SOAT','Técnico-mecánica','Pólizas RC','Tarjeta de operación','Comparendos','Revisado']],headStyles:hs,styles:{fontSize:8},
+  body:e.vehiculos.filter(v=>v.activo!==false).map(v=>[v.placa,TIPOS[v.tipo],...VDOCS.map(([k])=>st(v.docs?.[k])),v.multas?.n?`${v.multas.n} pendiente(s) · ${money(v.multas.valor)}`:'Al día',v.verif?fmtD(v.verif):'-']),didParseCell:d=>{if(d.section==='body')col(d)}});
+ y=doc.lastAutoTable.finalY+8;doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Conductores',10,y);
+ doc.autoTable({startY:y+3,head:[['Conductor','Documento','Categoría','Licencia','Comparendos','Revisado']],headStyles:hs,styles:{fontSize:8},
+  body:e.conductores.filter(c=>c.activo!==false).map(c=>[c.nombre,fmtCed(c.ced),c.cat||'-',st(c.lic),c.multas?.n?`${c.multas.n} pendiente(s) · ${money(c.multas.valor)}`:'Al día',c.verif?fmtD(c.verif):'-']),didParseCell:d=>{if(d.section==='body')col(d)}});
+ pdfFirma(doc,e,doc.lastAutoTable.finalY+4);pdfFoot(doc,e);saveFile(`Estado_documental_${slug(e.nombre)}_${TODAY}.pdf`,doc.output('blob'));
+}
+function exportDocsXls(){
+ if(!libs('xls'))return;const e=E(),X=window.XLSX,wb=X.utils.book_new();
+ const st=f=>f?docSt(f,e).t:'Sin dato';
+ X.utils.book_append_sheet(wb,sheetOf(e.vehiculos.map(v=>{const o={Placa:v.placa,Tipo:TIPOS[v.tipo],Descripción:v.desc,Activo:v.activo===false?'No':'Sí'};VDOCS.forEach(([k,n])=>{o[n+' vence']=v.docs?.[k]||'';o[n+' estado']=st(v.docs?.[k])});o['Comparendos pendientes']=v.multas?.n||0;o['Valor pendiente']=v.multas?.valor||0;o['Última revisión']=v.verif||'';return o}),[9,18,30,7,12,14,12,14,12,14,12,14,12,14,14]),'Vehículos');
+ X.utils.book_append_sheet(wb,sheetOf(e.conductores.map(c=>({Conductor:c.nombre,Documento:fmtCed(c.ced),Categoría:c.cat||'',Activo:c.activo===false?'No':'Sí','Licencia vence':c.lic||'','Estado licencia':st(c.lic),'Comparendos pendientes':c.multas?.n||0,'Valor pendiente':c.multas?.valor||0,'Última revisión':c.verif||''})),[28,14,10,7,14,16,12,14,14]),'Conductores');
+ saveFile(`Estado_documental_${slug(e.nombre)}_${TODAY}.xlsx`,wbBlob(wb));
+}
+function sheetOf(rows,widths){const ws=window.XLSX.utils.json_to_sheet(rows);if(widths)ws['!cols']=widths.map(w=>({wch:w}));return ws}
+const xRow=(r)=>({Fecha:r.dia,Hora:r.hora,Placa:r.placa,'Tipo de vehículo':TIPOS[r.tipo]||r.tipo,Conductor:r.cond,Documento:fmtCed(r.ced),Kilometraje:Number(r.km||0),Origen:r.origen==='papel'?'Papel':'App','Registrado por':r.registra||'',Resultado:r._est,'N.º novedades':r._nc.length,'Ítems críticos no conformes':r._crit.map(i=>i.t).join('; '),'Todas las novedades':r._nc.map(i=>i.t+(r.notes?.[i.id]?` (${r.notes[i.id]})`:'')).join('; '),Observaciones:r.obs||''});
+function wbFor(e,list,periodo){
+ const X=window.XLSX,wb=X.utils.book_new();
+ X.utils.book_append_sheet(wb,sheetOf([{Campo:'Empresa',Valor:e.nombre},{Campo:'NIT',Valor:e.nit},{Campo:'Ciudad',Valor:e.ciudad},{Campo:'Responsable PESV',Valor:e.responsable},{Campo:'Periodo',Valor:periodo},{Campo:'Inspecciones',Valor:list.length},{Campo:'Favorables',Valor:list.filter(r=>r._est==='Favorable').length},{Campo:'Con novedad',Valor:list.filter(r=>r._est==='Con novedad').length},{Campo:'Desfavorables',Valor:list.filter(r=>r._est==='Desfavorable').length},{Campo:'Generado',Valor:fmtD(TODAY)}],[22,50]),'Resumen');
+ X.utils.book_append_sheet(wb,sheetOf(list.map(xRow),[11,7,9,20,26,14,11,8,18,14,12,40,60,40]),'Inspecciones');
+ const det=[];list.forEach(r=>itemsOf(r.tipo).forEach(i=>det.push({Fecha:r.dia,Hora:r.hora,Placa:r.placa,Conductor:r.cond,Documento:fmtCed(r.ced),Sección:i.sec,Ítem:i.t,Crítico:i.crit?'Sí':'No',Resultado:labOf(i,r.res?.[i.id]),Observación:r.notes?.[i.id]||''})));
+ X.utils.book_append_sheet(wb,sheetOf(det,[11,7,9,26,14,24,46,8,11,40]),'Detalle por ítem');
+ X.utils.book_append_sheet(wb,sheetOf(e.vehiculos.map(v=>{const L=list.filter(r=>r.veh===v.id);return{Placa:v.placa,Tipo:TIPOS[v.tipo],Descripción:v.desc,Inspecciones:L.length,'% favorables':L.length?pct(L.filter(r=>r._est==='Favorable').length,L.length):'',Novedades:L.reduce((a,r)=>a+r._nc.length,0),Desfavorables:L.filter(r=>r._est==='Desfavorable').length,Activo:v.activo===false?'No':'Sí'}}),[9,18,32,12,12,11,13,7]),'Por vehículo');
+ return wb;
+}
+const wbBlob=wb=>new Blob([window.XLSX.write(wb,{bookType:'xlsx',type:'array'})]);
+function exportXls(all){
+ if(!libs('xls'))return;const e=E();
+ const list=all?insOf(e.id):filtered(e.id);
+ const per=all?'Histórico completo':`${S.f.desde} a ${S.f.hasta}`;
+ saveFile(`${all?'Historico':'Inspecciones'}_${slug(e.nombre)}${all?'':'_'+S.f.desde+'_a_'+S.f.hasta}.xlsx`,wbBlob(wbFor(e,list,per)));
+}
+function exportXlsAll(){
+ if(!libs('xls'))return;const X=window.XLSX,wb=X.utils.book_new(),d30=addDays(TODAY,-29);
+ X.utils.book_append_sheet(wb,sheetOf(S.order.map(id=>{const e=S.emps[id],s=stats(e,d30,TODAY);return{Empresa:e.nombre,NIT:e.nit,Ciudad:e.ciudad,Vehículos:e.vehiculos.length,Inspecciones:s.n,'Cumplimiento %':s.cu,'Favorables %':s.favP,Desfavorables:s.des,'Alertas activas':activeAlerts(e).length}}),[34,14,14,10,12,14,12,13,14]),'Resumen');
+ const used=new Set(['Resumen']);
+ S.order.forEach(id=>{const e=S.emps[id];let n=e.nombre.replace(/[\\/?*\[\]:]/g,'').slice(0,28)||id;while(used.has(n))n=n.slice(0,25)+Math.floor(Math.random()*99);used.add(n);X.utils.book_append_sheet(wb,sheetOf(insOf(id).filter(r=>r.dia>=d30).map(xRow),[11,7,9,20,26,14,11,8,18,14,12,40,60,40]),n)});
+ saveFile(`Consolidado_empresas_${d30}_a_${TODAY}.xlsx`,wbBlob(wb));
+}
+
+/* ---------- eventos ---------- */
+function preset(k){const d=parseD(TODAY);let a=TODAY,b=TODAY;
+ if(k==='7')a=addDays(TODAY,-6);else if(k==='30')a=addDays(TODAY,-29);else if(k==='60')a=addDays(TODAY,-59);
+ else if(k==='mes')a=dkey(new Date(d.getFullYear(),d.getMonth(),1));
+ else if(k==='mesant'){a=dkey(new Date(d.getFullYear(),d.getMonth()-1,1));b=dkey(new Date(d.getFullYear(),d.getMonth(),0))}
+ S.f.desde=a;S.f.hasta=b;S.preset=k;S.lim=50;render()}
+S.preset='30';
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button,a,[data-sel]');if(!t)return;const D=t.dataset;
+ if(D.go){ev.preventDefault();if(D.go.startsWith('conductor'))S.done=null;go(D.go)}
+ else if(D.emp){if(S.emp!==D.emp){S.emp=D.emp;S.f.veh='';S.f.cond='';S.sel.clear()}go(route().v==='panorama'||route().v==='conductor'?'tablero':route().v);render()}
+ else if(D.preset)preset(D.preset);
+ else if(D.rpre){const k=D.rpre,d=parseD(TODAY);let a=TODAY,b=TODAY;if(k==='30')a=addDays(TODAY,-29);else if(k==='90')a=addDays(TODAY,-89);else if(k==='365')a=addDays(TODAY,-364);else if(k==='mes')a=dkey(new Date(d.getFullYear(),d.getMonth(),1));else if(k==='mesant'){a=dkey(new Date(d.getFullYear(),d.getMonth()-1,1));b=dkey(new Date(d.getFullYear(),d.getMonth(),0))}S.rp.desde=a;S.rp.hasta=b;S.rp.pre=k;render()}
+ else if(D.ver){ev.preventDefault();verIns(D.ver)}
+ else if(D.pdf){ev.preventDefault();exportPdfIns([D.pdf])}
+ else if(D.editveh)vehForm(clone(E().vehiculos.find(v=>v.id===D.editveh)));
+ else if(D.revveh)vehForm(clone(E().vehiculos.find(v=>v.id===D.revveh)),true);
+ else if(D.revcond)condForm(clone(E().conductores.find(c=>c.id===D.revcond)),true);
+ else if(D.copy){navigator.clipboard?.writeText(D.copy).then(()=>toast('Copiado: '+D.copy),()=>toast('No se pudo copiar. Dato: '+D.copy))}
+ else if(D.editcomp)compForm(clone(S.comps.find(c=>c.id===D.editcomp)));
+ else if(D.comu){S.com.ced=D.comu;go('informes');setTimeout(()=>document.getElementById('comCard')?.scrollIntoView({behavior:'smooth'}),150)}
+ else if(D.editcond)condForm(clone(E().conductores.find(c=>c.id===D.editcond)));
+ else if(D.newcond){const x=condList(S.emp).find(c=>c.ced===D.newcond);condForm({id:'c'+Date.now().toString(36),nombre:x?.nombre||'',ced:D.newcond,cat:'',lic:'',activo:true,_new:true})}
+ else if(D.veh){S.draft.veh=D.veh;S.draft.res={};S.draft.notes={};render()}
+ else if(D.r){const[id,k]=D.r.split(':');setRes(id,k);updProg()}
+ else if(D.allc!==undefined){const v=E().vehiculos.find(x=>x.id===S.draft.veh);if(!v)return;const secs=CHECK[v.tipo]||CHECK.particular;(D.allc==='*'?secs:[secs[+D.allc]]).forEach(s=>s.items.forEach(i=>{if(!S.draft.res[i.id])setRes(i.id,'C')}));updProg()}
+ else if(D.rm){const[k,i]=D.rm.split(':');const n=clone(E());n.alertas[k].splice(+i,1);saveEmp(n)}
+ else if(D.add){const k=D.add,inp=$('#add_'+k),val=inp.value.trim();if(!val)return;
+  if(k==='emails'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val))return toast('Ese correo no parece válido');
+  if(k==='wa'&&val.replace(/\D/g,'').length<10)return toast('Escribe el número con indicativo, por ejemplo +57 300 123 4567');
+  const n=clone(E());if(n.alertas[k].includes(val))return toast('Ya está en la lista');n.alertas[k].push(val);saveEmp(n);toast('Destinatario agregado')}
+ else if(D.color){const n=clone(E());n.color=D.color;saveEmp(n)}
+ else if(D.act){const a=D.act;
+  if(a==='enlace')enlaceDlg();else if(a==='newEmp')newEmp();else if(a==='addVeh')vehForm();else if(a==='repPdf')exportRepPdf();else if(a==='comPdf')exportComPdf();else if(a==='comReset'){delete S.comEd[comKey()];saveComEd();render();toast('Texto automático restaurado')}else if(a==='rpReset'){delete S.rpEd[rpKey()];saveRpEd();render();toast('Análisis automático restaurado')}else if(a==='repXls')exportRepXls();else if(a==='allPdf')exportAllPdf();else if(a==='addComp')compForm();else if(a==='compTpl')exportCompTpl();else if(a==='compXls')exportCompXls();else if(a==='compPdf')exportCompPdf();else if(a==='addCond')condForm();else if(a==='docsPdf')exportDocsPdf();else if(a==='docsXls')exportDocsXls();
+  else if(a==='xls')exportXls(false);else if(a==='xlsHist')exportXls(true);else if(a==='xlsAll')exportXlsAll();
+  else if(a==='pdfCons')consDlg();else if(a==='pdfSel')exportPdfIns([...S.sel]);
+  else if(a==='more'){S.lim+=50;render()}
+  else if(a==='sigClr'){S.draft.firma=null;const c=$('#sig');sigCtx&&sigCtx.clearRect(0,0,c.width,c.height)}
+  else if(a==='enviar')enviar();else if(a==='otra'){S.done=null;render()}
+  else if(a==='drawFirma')firmaDlg();else if(a==='rmFirma'){const n=clone(E());delete n.firma;delete n.firmaW;delete n.firmaH;saveEmp(n);toast('Firma quitada')}
+  else if(a==='rmLogo'){const n=clone(E());delete n.logo;saveEmp(n)}}
+});
+document.addEventListener('change',ev=>{
+ const t=ev.target,id=t.id,D=t.dataset;
+ if(id==='fDesde'||id==='fHasta'){if(t.value){S.f[id==='fDesde'?'desde':'hasta']=t.value;S.preset='';S.lim=50;render()}}
+ else if(id==='fVeh'){S.f.veh=t.value;render()}else if(id==='fCond'){S.f.cond=t.value;render()}else if(id==='fRes'){S.f.res=t.value;S.lim=50;render()}
+ else if(D.sel){t.checked?S.sel.add(D.sel):S.sel.delete(D.sel);render()}
+ else if(id==='selAll'){document.querySelectorAll('[data-sel]').forEach(c=>t.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel));render()}
+ else if(D.rule){const n=clone(E());n.alertas[D.rule]=t.checked;saveEmp(n)}
+ else if(D.rulev){const n=clone(E());n.alertas[D.rulev]=D.rulev==='diasDoc'?Math.max(1,Math.min(120,+t.value||30)):t.value;saveEmp(n)}
+ else if(id==='comCed'){S.com.ced=t.value;render()}else if(D.tema){S.com.temas[D.tema]=t.checked;render()}
+ else if(id==='rScope'){S.rp.scope=t.value;S.rp.ref='';render()}else if(id==='rRef'){S.rp.ref=t.value;render()}
+ else if(id==='rDesde'||id==='rHasta'){if(t.value){S.rp[id==='rDesde'?'desde':'hasta']=t.value;S.rp.pre='';render()}}
+ else if(id==='compFile'&&t.files[0]){importComp(t.files[0]);t.value=''}
+ else if(id==='cfDesde'||id==='cfHasta'){if(t.value){S.cf[id==='cfDesde'?'desde':'hasta']=t.value;render()}}
+ else if(id==='cfEst'){S.cf.estado=t.value;render()}else if(id==='cfCat'){S.cf.cat=t.value;render()}else if(id==='cfQ'){S.cf.q=t.value;render()}
+ else if(id==='vfFreq'){const n=clone(E());n.verif.freq=t.value;saveEmp(n);toast('Revisión: '+FREQ[t.value][0].toLowerCase())}
+ else if(id==='p_color'){const n=clone(E());n.color=t.value;saveEmp(n)}
+ else if(id==='firmaIn'&&t.files[0]){fileToLogo(t.files[0]).then(o=>{const n=clone(E());n.firma=o.src;n.firmaW=o.w;n.firmaH=o.h;saveEmp(n);toast('Firma actualizada')}).catch(()=>toast('No se pudo leer esa imagen'))}
+ else if(id==='logoIn'&&t.files[0]){fileToLogo(t.files[0]).then(o=>{const n=clone(E());n.logo=o.src;n.logoW=o.w;n.logoH=o.h;saveEmp(n);toast('Logo actualizado')}).catch(()=>toast('No se pudo leer esa imagen'))}
+  else if(id==='dDia')S.draft.dia=t.value;else if(id==='dHora')S.draft.hora=t.value;
+ else if(id==='dFotos'){S.draftFiles=[...t.files].filter(f=>/^image\//.test(f.type)).slice(0,6);const th=$('#thumbs');th.innerHTML='';[...t.files].slice(0,8).forEach(f=>{const i=new Image();i.src=URL.createObjectURL(f);i.alt='';th.appendChild(i)})}
+});
+document.addEventListener('input',ev=>{const t=ev.target,id=t.id;
+ if(id==='comAs'||id==='comTx'){S.comEd[comKey()]={asunto:$('#comAs').value,cuerpo:$('#comTx').value};saveComEd();const b=$('#comBadge');if(b){b.textContent='Editado por ti';b.className='b b-w'}return}
+ if(id==='ciA'||id==='ciRc'||id==='ciN'){S.rpEd[consKey()]={A:$('#ciA').value,Rc:$('#ciRc').value,N:$('#ciN').value};saveRpEd();const b=$('#ciBadge');if(b){b.textContent='Editado por ti';b.className='b b-w'}return}
+ if(id==='rpA'||id==='rpRc'||id==='rpN'){S.rpEd[rpKey()]={A:$('#rpA').value,Rc:$('#rpRc').value,N:$('#rpN').value};saveRpEd();const b=$('#rpBadge');if(b){b.textContent='Editado por ti';b.className='b b-w'}return}
+ if(!S.draft)return;
+ if(id==='dKm')S.draft.km=t.value;else if(id==='dNom')S.draft.cond=t.value;else if(id==='dCed')S.draft.ced=t.value;else if(id==='dObs')S.draft.obs=t.value;else if(id==='dReg')S.draft.registra=t.value;else if(t.dataset.note)S.draft.notes[t.dataset.note]=t.value});
+document.addEventListener('submit',ev=>{if(ev.target.id!=='perfilF')return;ev.preventDefault();
+ const n=clone(E());['nombre','nit','direccion','ciudad','telefono','correo','responsable','cargo'].forEach(k=>n[k]=$('#p_'+k).value.trim());
+ if(!n.nombre)return toast('El nombre no puede quedar vacío');
+ n.modo=$('#p_modo').value;const tp=[...document.querySelectorAll('.p_tipo:checked')].map(x=>x.value);n.tipos=tp.length?tp:n.tipos;saveEmp(n);toast('Perfil guardado')});
+addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
+
+/* ---------- arranque ---------- */
+/* ---------- nube (Supabase) ---------- */
+let MODE='carga',DRV=null,ME=null;
+const tokens={};
+const APP_URL=location.origin+location.pathname;
+const linkOf=id=>tokens[id]?`${APP_URL}#f/${tokens[id]}`:'';
+function strip(o){const c=clone(o);Object.keys(c).forEach(k=>{if(k[0]==='_')delete c[k]});return c}
+function payloadIns(r){const x=evalIns(clone(r)),p=strip(r);p.est=x._est;p.nc=x._nc.map(i=>({t:i.t,crit:!!i.crit,nota:(r.notes&&r.notes[i.id])||''}));return p}
+function nubeErr(e){console.warn(e);setSync(false,'Error al guardar');toast('No se pudo guardar en la nube: '+(e&&e.message||e))}
+async function pageAll(q){const out=[];for(let f=0;;f+=1000){const {data,error}=await q(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+async function cargar(){
+ setSync(false,'Cargando datos…');
+ try{
+  const [emps,ins,comps]=await Promise.all([
+   pageAll((a,b)=>sb.from('empresas').select('id,data,token').order('id').range(a,b)),
+   pageAll((a,b)=>sb.from('inspecciones').select('id,emp,data').gte('data->>dia',addDays(TODAY,-400)).order('id').range(a,b)),
+   pageAll((a,b)=>sb.from('comparendos').select('id,emp,data').order('id').range(a,b))]);
+  store.emps={};emps.forEach(r=>{store.emps[r.id]={...r.data,id:r.id};tokens[r.id]=r.token});
+  store.ins={};ins.forEach(r=>{store.ins[r.id]={...r.data,id:r.id,emp:r.emp}});
+  store.comp={};comps.forEach(r=>{store.comp[r.id]={...r.data,id:r.id,emp:r.emp}});
+  MODE='admin';setSync(true,'En vivo · guardado en la nube');rebuild();
+ }catch(x){MODE='admin';setSync(false,'Sin conexión con la nube');toast('No se pudieron cargar los datos: '+(x.message||x));rebuild()}
+}
+let rbT=null;
+function rebuildSoon(){clearTimeout(rbT);rbT=setTimeout(()=>{const a=document.activeElement;if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return rebuildSoon();rebuild()},300)}
+function enVivo(){
+ const up=(k,p)=>{if(p.eventType==='DELETE'){if(p.old&&p.old.id)delete store[k][p.old.id]}else{const n=p.new;store[k][n.id]=k==='emps'?{...n.data,id:n.id}:{...n.data,id:n.id,emp:n.emp};if(k==='emps'&&n.token)tokens[n.id]=n.token}rebuildSoon()};
+ sb.channel('inspecta').on('postgres_changes',{event:'*',schema:'public',table:'empresas'},p=>up('emps',p))
+  .on('postgres_changes',{event:'*',schema:'public',table:'inspecciones'},p=>up('ins',p))
+  .on('postgres_changes',{event:'*',schema:'public',table:'comparendos'},p=>up('comp',p))
+  .subscribe(st=>{if(st==='SUBSCRIBED')setSync(true,'En vivo · guardado en la nube');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setSync(false,'Reconectando…')});
+}
+function comprimir(file){return new Promise((ok,ko)=>{const img=new Image();img.onload=()=>{const m=1280,r=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);c.toBlob(b=>b?ok(b):ko(new Error('foto')),'image/jpeg',.72)};img.onerror=()=>ko(new Error('foto'));img.src=URL.createObjectURL(file)})}
+async function subirFotos(r,files,token){
+ r.fotos=[];if(!files||!files.length||!token)return;
+ for(let i=0;i<files.length;i++){try{const b=await comprimir(files[i]),path=`${r.emp}/${token}/${r.id}/${i+1}.jpg`;const {error}=await sb.storage.from('fotos').upload(path,b,{contentType:'image/jpeg',upsert:false});if(!error)r.fotos.push(path)}catch(x){}}
+}
+async function enviarNube(r){
+ const btn=$('[data-act="enviar"]');if(btn){btn.disabled=true;btn.textContent='Enviando…'}
+ try{
+  await subirFotos(r,S.draftFiles||[],DRV.token);
+  const {error}=await sb.rpc('registrar_inspeccion',{p_token:DRV.token,p_data:payloadIns(r)});if(error)throw error;
+  S.draftFiles=[];S.draft=newDraft('app');S.done=r;store.ins[r.id]=strip(r);rebuild();window.scrollTo(0,0);
+ }catch(x){console.warn(x);toast('No se pudo enviar. Revise la señal e intente de nuevo; sus respuestas siguen aquí.');if(btn){btn.disabled=false;btn.textContent='Enviar inspección'}}
+}
+async function iniciarConductor(token){
+ MODE='drv';DRV={token};document.body.classList.add('modo-drv');$('#side').style.display='none';$('#shell').style.gridTemplateColumns='minmax(0,1fr)';
+ try{localStorage.setItem(LS+'.drv',token)}catch(x){}
+ const {data,error}=await sb.rpc('formulario',{p_token:token});
+ if(error||!data){try{localStorage.removeItem(LS+'.drv')}catch(x){}$('#main').innerHTML='<div class="drv"><div class="card"><h2>Este enlace no funciona</h2><p class="mut">Puede que la empresa lo haya cambiado. Pida el enlace o el código QR actualizado al responsable del PESV.</p></div></div>';return}
+ store.emps={[data.id]:{...data,conductores:[],verif:VERIF0()}};store.ins={};store.comp={};S.emp=data.id;
+ document.title=data.nombre+' · Inspección preoperacional';rebuild();
+}
+function vLogin(msg){
+ MODE='login';$('#side').style.display='none';$('#shell').style.gridTemplateColumns='minmax(0,1fr)';setSync(false,'Sin iniciar sesión');
+ $('#main').innerHTML=`<div class="login"><form class="card" id="loginF"><h2>${S.sinAdmin?'Crear la cuenta de administración':'Iniciar sesión'}</h2>
+ <p class="mut small" style="margin:0">${S.sinAdmin?'Es la primera vez: esta cuenta será la administración central y verá todas las empresas.':'Ingrese con su correo y contraseña de Inspecta PESV.'}</p>
+ ${msg?`<div class="stop" style="margin:0">${esc(msg)}</div>`:''}
+ <label>Correo<input id="lgMail" type="email" autocomplete="username" required></label>
+ <label>Contraseña<input id="lgPass" type="password" autocomplete="${S.sinAdmin?'new-password':'current-password'}" minlength="8" required></label>
+ <button class="btn pri" value="${S.sinAdmin?'signup':'login'}">${S.sinAdmin?'Crear cuenta':'Entrar'}</button>
+ ${S.sinAdmin?'':'<button type="button" class="btn ghost" data-nube="olvido">Olvidé mi contraseña</button>'}
+ <p class="mut small" style="margin:0">¿Es conductor? Entre con el enlace o el código QR que le dio su empresa.</p></form></div>`;
+}
+async function iniciarAdmin(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){const {data:h}=await sb.rpc('hay_admin');S.sinAdmin=h===false;return vLogin()}
+ ME=session.user;$('#userMail').textContent=ME.email||'';$('#userBox').style.display='flex';$('#side').style.display='';$('#shell').style.gridTemplateColumns='';
+ await cargar();enVivo();
+}
+function vVacio(){return `<div class="card" style="max-width:640px;margin:8vh auto;text-align:center;padding:36px"><h2>Bienvenido a Inspecta PESV</h2><p class="mut">Todavía no hay empresas. Cree la primera para cargar sus vehículos y obtener el enlace y el código QR de los conductores.</p><button class="btn pri" data-act="newEmp">Crear la primera empresa</button></div>`}
+/* enlace y QR del conductor */
+function qrUrl(u,cell){const q=qrcode(0,'M');q.addData(u);q.make();return q.createDataURL(cell||8,2)}
+function enlaceDlg(){
+ const e=E(),u=linkOf(e.id);if(!u)return toast('El enlace se está generando, intente en un momento');
+ if(!window.qrcode)return toast('Cargando el generador de QR, intente en un momento');
+ openDlg(`<h2>Enlace para los conductores</h2><p class="mut small" style="margin:0">Compártalo por WhatsApp o imprima el código QR y péguelo en los vehículos. Al abrirlo, el conductor puede instalarlo como app en su celular.</p>
+ <div class="qrBox"><img src="${qrUrl(u,8)}" alt="Código QR del formulario de ${esc(e.nombre)}"></div>
+ <div class="linkTx">${esc(u)}</div>
+ <div class="row"><button type="button" class="btn" data-nube="copiar">Copiar enlace</button><button type="button" class="btn" data-nube="qrPng">Descargar QR para imprimir</button><button type="button" class="btn" data-nube="abrir">Abrir formulario</button></div>
+ <details><summary class="small mut">Cambiar el enlace</summary><p class="small mut">Si el enlace se compartió con quien no debe, genere uno nuevo. El anterior y su QR dejan de funcionar de inmediato.</p><button type="button" class="btn ghost" data-nube="nuevoToken">Generar un enlace nuevo</button></details>
+ <div class="row"><span class="sp"></span><button class="btn pri" value="close">Cerrar</button></div>`);
+}
+function qrCartel(){
+ const e=E(),u=linkOf(e.id),img=new Image();img.onload=()=>{
+  const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=okColor(e.color);g.fillRect(0,0,W,260);
+  g.fillStyle=inkOn(e.color);g.font='700 64px Inter, Arial, sans-serif';g.textAlign='center';g.fillText(e.nombre.slice(0,32),W/2,150);g.font='400 36px Inter, Arial, sans-serif';g.fillText('Plan Estratégico de Seguridad Vial',W/2,210);
+  g.fillStyle='#14161a';g.font='700 70px Inter, Arial, sans-serif';g.fillText('Inspección preoperacional',W/2,420);
+  g.font='400 40px Inter, Arial, sans-serif';g.fillStyle='#5d6474';g.fillText('Escanee el código antes de iniciar la jornada',W/2,490);
+  g.imageSmoothingEnabled=false;g.drawImage(img,(W-860)/2,560,860,860);
+  g.font='400 30px Inter, Arial, sans-serif';g.fillText('Escriba su nombre completo y su documento en cada inspección.',W/2,1520);g.fillText('Si un ítem crítico no cumple, el vehículo no debe salir a operar.',W/2,1570);
+  c.toBlob(b=>saveFile(`QR_inspeccion_${slug(e.nombre)}.png`,b),'image/png')};
+ img.src=qrUrl(u,12);
+}
+/* alertas por correo */
+function vAlertasReal(){
+ const e=E(),a=e.alertas,list=alertsFor(e),K=[['insp','Inspección con novedad'],['docs','Documentos'],['sinInsp','Sin inspección'],['semanal','Resumen semanal']];
+ return `<div class="grid g2" style="align-items:start">
+ <div class="card"><h2>Cuenta que envía los correos</h2><p class="mut small">Los avisos de ${esc(e.nombre)} salen desde su propio correo de SST y quedan en su carpeta de Enviados.</p><div id="smtpBox"><p class="mut small">Cargando…</p></div></div>
+ <div class="card"><h2>Quién recibe y qué recibe</h2><p class="mut small">Agregue todos los correos que necesite y marque qué avisos le llegan a cada uno.</p>
+  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Correo</th>${K.map(([,n])=>`<th class="small">${n}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${a.emails.map((m,i)=>`<tr><td>${esc(m)}</td>${K.map(([k])=>`<td style="text-align:center"><input type="checkbox" data-dt="${esc(m)}|${k}" ${(a.tipos?.[m]?.[k]??true)?'checked':''} aria-label="${esc(m)}: ${k}"></td>`).join('')}<td><button type="button" class="btn sm ghost" data-rm="emails:${i}" aria-label="Quitar ${esc(m)}">Quitar</button></td></tr>`).join('')||`<tr><td colspan="6" class="empty">Sin destinatarios</td></tr>`}
+  </tbody></table></div>
+  <div class="row" style="flex-wrap:nowrap;margin-top:12px"><input id="add_emails" type="email" placeholder="correo@empresa.com" style="flex:1"><button class="btn" data-add="emails">Agregar</button></div></div>
+ </div>
+ <div class="grid g2 sec" style="align-items:start">
+ <div class="card"><h2>Cuándo avisar</h2>
+  <label class="sw"><span>Un ítem crítico no cumple (inspección desfavorable)</span><input type="checkbox" data-rule="critico" ${a.critico?'checked':''}></label>
+  <label class="sw"><span>Cualquier ítem no cumple, aunque no sea crítico</span><input type="checkbox" data-rule="cualquier" ${a.cualquier?'checked':''}></label>
+  <label class="sw"><span>SOAT, técnico-mecánica, pólizas o licencia por vencer (6:00 a. m.)</span><input type="checkbox" data-rule="docs" ${a.docs?'checked':''}></label>
+  <label class="sw"><span>Días de anticipación para documentos</span><input type="number" min="1" max="120" data-rulev="diasDoc" value="${a.diasDoc}" style="width:90px"></label>
+  <label class="sw"><span>Vehículo sin inspección después de la hora límite</span><input type="checkbox" data-rule="sinInsp" ${a.sinInsp?'checked':''}></label>
+  <label class="sw"><span>Hora límite diaria</span><input type="time" data-rulev="hora" value="${esc(a.hora)}" style="width:130px"></label>
+  <label class="sw"><span>Resumen semanal: inspecciones, documentos y comparendos (lunes 7:00 a. m.)</span><input type="checkbox" data-rule="semanal" ${a.semanal?'checked':''}></label></div>
+ <div class="card"><h2>Últimos correos enviados</h2><div id="envBox"><p class="mut small">Cargando…</p></div></div></div>
+ <div class="card sec"><h2>Situación actual (${list.length})</h2>${list.slice(0,30).map(x=>`<div class="al"><span class="s" style="background:${sevC(x.sev)}"></span><div class="sp"><div class="small mut">${esc(x.tipo)}${x.when?' · '+esc(x.when):''}</div><b>${esc(x.t)}</b><p>${esc(x.d)}</p>${x.ins?`<p class="small"><a href="#" data-ver="${esc(x.ins)}">ver inspección</a></p>`:''}</div></div>`).join('')||'<p class="empty">Sin alertas.</p>'}</div>`;
+}
+async function postAlertas(){
+ const e=E();
+ const {data:st}=await sb.rpc('estado_smtp',{p_emp:e.id});const b=$('#smtpBox');if(!b||E().id!==e.id)return;
+ const s=st||{};
+ b.innerHTML=`<div class="row" style="margin:6px 0 12px">${st&&st.clave?`<span class="b b-ok">Configurada</span><span class="small">${esc(s.usuario)}</span>`:'<span class="b b-w">Sin configurar</span><span class="small mut">Mientras tanto no se envían correos.</span>'}</div>
+ <div class="grid" style="gap:12px">
+ <label>Correo que envía<input id="smUser" type="email" value="${esc(s.usuario||'')}" placeholder="sst.empresa@gmail.com" autocomplete="off"></label>
+ <label>Nombre del remitente<input id="smName" value="${esc(s.remitente||'SST '+e.nombre)}"></label>
+ <label>Contraseña de aplicación<input id="smPass" type="password" autocomplete="new-password" placeholder="${st&&st.clave?'Guardada. Déjela vacía para no cambiarla':'16 letras que da Google'}"></label>
+ <details><summary class="small mut">Otro proveedor de correo (no Gmail)</summary><div class="f2" style="margin-top:8px"><label>Servidor SMTP<input id="smHost" value="${esc(s.host||'smtp.gmail.com')}"></label><label>Puerto<input id="smPort" type="number" value="${esc(s.port||465)}"></label></div></details>
+ <div class="row"><button type="button" class="btn pri" data-nube="smSave">Guardar</button><button type="button" class="btn" data-nube="smTest" ${st&&st.clave?'':'disabled'}>Enviar correo de prueba</button>${st?'<button type="button" class="btn ghost" data-nube="smDel">Quitar cuenta</button>':''}</div>
+ <details><summary class="small mut">¿Cómo saco la contraseña de aplicación de Gmail?</summary><ol class="small" style="margin:8px 0 0;padding-left:18px"><li>Entre a <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">myaccount.google.com/security</a> con el correo de SST y active la verificación en dos pasos.</li><li>Abra <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>, escriba "Inspecta PESV" y cree la contraseña.</li><li>Copie las 16 letras aquí y guarde. Se guarda cifrada y nadie la puede ver.</li></ol></details></div>`;
+ const {data:env}=await sb.from('envios').select('created_at,tipo,destinatarios,asunto,estado,error').eq('emp',e.id).order('created_at',{ascending:false}).limit(12);
+ const v=$('#envBox');if(!v)return;
+ v.innerHTML=(env&&env.length)?`<div class="scroll"><table><thead><tr><th>Fecha</th><th>Aviso</th><th>Para</th><th>Estado</th></tr></thead><tbody>${env.map(x=>{const d=new Date(x.created_at);return `<tr><td class="small">${fmtS(dkey(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}</td><td class="small">${esc(x.asunto)}</td><td class="small">${(x.destinatarios||[]).length}</td><td>${x.estado==='enviado'?'<span class="b b-ok">Enviado</span>':`<span class="b b-bad" title="${esc(x.error||'')}">${esc(x.estado)}</span>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Aún no se ha enviado ningún correo.</p>';
+}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.dt)return;const [m,k]=t.dataset.dt.split('|'),n=clone(E());n.alertas.tipos=n.alertas.tipos||{};n.alertas.tipos[m]={...(n.alertas.tipos[m]||{}),[k]:t.checked};saveEmp(n)});
+document.addEventListener('submit',async ev=>{if(ev.target.id!=='loginF')return;ev.preventDefault();const mail=$('#lgMail').value.trim(),pass=$('#lgPass').value,sub=ev.submitter;if(sub)sub.disabled=true;
+ if(S.sinAdmin){const {data,error}=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:APP_URL}});if(error){if(sub)sub.disabled=false;return toast('No se pudo crear: '+error.message)}if(data.session)return iniciarAdmin();S.sinAdmin=false;return vLogin('Le enviamos un correo para confirmar la cuenta. Ábralo y luego ingrese aquí.')}
+ const {error}=await sb.auth.signInWithPassword({email:mail,password:pass});if(sub)sub.disabled=false;if(error)return toast(/Invalid/.test(error.message)?'Correo o contraseña incorrectos':error.message);iniciarAdmin()});
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-nube]');if(!b)return;ev.preventDefault();const a=b.dataset.nube,e=E();
+ if(a==='olvido'){const mail=$('#lgMail').value.trim();if(!mail)return toast('Escriba su correo primero');const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:APP_URL});toast(error?error.message:'Le enviamos un correo para cambiar la contraseña')}
+ else if(a==='copiar'){try{await navigator.clipboard.writeText(linkOf(e.id));toast('Enlace copiado')}catch(x){toast('No se pudo copiar')}}
+ else if(a==='abrir')window.open(linkOf(e.id),'_blank','noopener');
+ else if(a==='qrPng')qrCartel();
+ else if(a==='nuevoToken'){const {data,error}=await sb.rpc('nuevo_token',{p_emp:e.id});if(error)return nubeErr(error);tokens[e.id]=data;enlaceDlg();toast('Listo: el enlace anterior ya no funciona')}
+ else if(a==='smSave'){const u=$('#smUser').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u))return toast('Escriba un correo válido');b.disabled=true;
+  const {error}=await sb.rpc('guardar_smtp',{p_emp:e.id,p_host:$('#smHost').value.trim(),p_port:+$('#smPort').value||465,p_usuario:u,p_remitente:$('#smName').value.trim(),p_clave:$('#smPass').value.replace(/\s+/g,'')});
+  b.disabled=false;if(error)return nubeErr(error);toast('Cuenta de correo guardada');postAlertas()}
+ else if(a==='smTest'){b.disabled=true;b.textContent='Enviando…';const {data,error}=await sb.functions.invoke('alertas',{body:{tipo:'prueba',emp:e.id,to:e.alertas.emails.length?e.alertas.emails:[$('#smUser').value.trim()]}});b.disabled=false;b.textContent='Enviar correo de prueba';
+  toast(error?'No se pudo enviar: '+error.message:data&&data.ok?'Correo de prueba enviado':'No se pudo enviar: '+(data&&data.error||'error'));postAlertas()}
+ else if(a==='smDel'){const {error}=await sb.rpc('borrar_smtp',{p_emp:e.id});if(error)return nubeErr(error);toast('Cuenta quitada');postAlertas()}
+});
+$('#logout').onclick=async()=>{await sb.auth.signOut();location.hash='';location.reload()};
+let sb=null;
+try{sb=window.supabase.createClient('https://wduragzeorpwmlqldrxs.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkdXJhZ3plb3Jwd21scWxkcnhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTczNTMsImV4cCI6MjExMzE5MzM1M30.LMG5hWTg46bXIL16Nh9N8HH8CJxsdTNRLEy851-CuEU',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(x){console.warn(x)}
+if(sb)sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')openDlg(`<h2>Nueva contraseña</h2><label>Contraseña nueva<input id="npPass" type="password" minlength="8" autocomplete="new-password" required></label><div class="row"><span class="sp"></span><button class="btn pri" value="ok">Guardar</button></div>`,()=>{const p=$('#npPass').value;if(p.length<8){toast('Mínimo 8 caracteres');return false}sb.auth.updateUser({password:p}).then(({error})=>{toast(error?error.message:'Contraseña actualizada');if(!error)iniciarAdmin()})})});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+(function start(){
+ if(!sb){$('#main').innerHTML='<div class="card"><h2>No se pudo cargar</h2><p class="mut">Revise la conexión a internet y recargue la página.</p></div>';return}
+ const h=location.hash.slice(1),m=h.match(/^f\/([a-f0-9]{16,64})$/);let saved='';try{saved=localStorage.getItem(LS+'.drv')||''}catch(x){}
+ if(m)return iniciarConductor(m[1]);
+ sb.auth.getSession().then(({data})=>{if(!data.session&&saved&&!/access_token|type=/.test(h)){history.replaceState(null,'',APP_URL+'#f/'+saved);return iniciarConductor(saved)}iniciarAdmin()});
+})();
+}
+</script>
+</body>
+</html>
