@@ -224,3 +224,14 @@ revoke execute on function public.guardar_smtp(text,text,int,text,text,text) fro
 revoke execute on function public.estado_smtp(text) from anon;
 revoke execute on function public.borrar_smtp(text) from anon;
 revoke execute on function public.nuevo_token(text) from anon;
+
+-- ---------- banco de listas (plantillas de la administración central) ----------
+create table if not exists public.plantillas(id text primary key, data jsonb not null, updated_at timestamptz not null default now());
+alter table public.plantillas enable row level security;
+drop policy if exists pla_sel on public.plantillas; create policy pla_sel on public.plantillas for select to authenticated using (es_admin());
+drop policy if exists pla_ins on public.plantillas; create policy pla_ins on public.plantillas for insert to authenticated with check (es_admin());
+drop policy if exists pla_upd on public.plantillas; create policy pla_upd on public.plantillas for update to authenticated using (es_admin()) with check (es_admin());
+drop policy if exists pla_del on public.plantillas; create policy pla_del on public.plantillas for delete to authenticated using (es_admin());
+revoke all on public.plantillas from anon;
+grant select, insert, update, delete on public.plantillas to authenticated;
+grant all on public.plantillas to service_role;
